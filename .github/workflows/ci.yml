@@ -34,6 +34,9 @@ jobs:
             exit 1
           fi
 
+      - name: Coverage heatmap matches data/controls.json and poam/POAM.csv
+        run: python3 tools/render_heatmap.py --check
+
       - name: OSCAL structural checks
         run: python3 tools/check_oscal.py
 

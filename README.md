@@ -1,13 +1,60 @@
-# GRC SSP Package: Azure IAM Zero Trust Lab
+# grc-ssp-package
 
-[![ci](https://github.com/Saivignesh-1177/grc-ssp-package/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/grc-ssp-package/actions/workflows/ci.yml) [![license](https://img.shields.io/github/license/Saivignesh-1177/grc-ssp-package)](LICENSE)
+**A System Security Plan for a real Azure lab where every control statement links to code and evidence, the OSCAL is generated from the same data as the prose, and CI fails if they drift.**
 
-A System Security Plan and its supporting documents, written for a system that actually exists:
-my [Azure IAM Zero Trust Lab](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab).
-Every control statement names the resource, scope, query or script that implements it and links to
-the evidence file that proves it.
+[![ci](https://github.com/Saivignesh-1177/grc-ssp-package/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/grc-ssp-package/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/Saivignesh-1177/grc-ssp-package)](https://github.com/Saivignesh-1177/grc-ssp-package/releases) [![license](https://img.shields.io/github/license/Saivignesh-1177/grc-ssp-package)](LICENSE) ![OSCAL 1.1.2](https://img.shields.io/badge/OSCAL-1.1.2-blue) ![NIST 800-53 Rev 5](https://img.shields.io/badge/NIST%20800--53-Rev%205%20Moderate%20(tailored)-blue)
 
-## The problem
+[![Control coverage heatmap: 41 controls by family, coloured by assessment outcome, with POA&M counts](docs/demo/coverage-heatmap.svg)](docs/demo/coverage-heatmap.svg)
+
+The heatmap is rendered by [`tools/render_heatmap.py`](tools/render_heatmap.py) from
+[`data/controls.json`](data/controls.json) and [`poam/POAM.csv`](poam/POAM.csv), and CI fails if it
+no longer matches them. The system it describes is my
+[Azure IAM Zero Trust Lab](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab).
+
+## Quickstart (about a minute)
+
+Python 3 standard library only. Nothing to install, no cloud account, no network calls after the clone.
+
+```bash
+git clone https://github.com/Saivignesh-1177/grc-ssp-package
+cd grc-ssp-package
+python tools/verify.py        # use python3 if that is what your system calls it
+```
+
+`verify.py` regenerates the OSCAL and the generated document sections, then runs every check CI runs.
+It ends with `PASS 6 steps, generated files up to date` and exit code 0. Then open
+[`ssp/SSP.md`](ssp/SSP.md) at [AC-6](ssp/SSP.md#ac-6-least-privilege) and follow the links to the
+lab's code and evidence.
+
+![Terminal recording: verify.py passes, then two deliberate breaks fail](docs/demo/demo.svg)
+
+The recording is a real run, rendered by [`tools/render_demo.py`](tools/render_demo.py) from
+[`docs/demo/demo.json`](docs/demo/demo.json). The second and third commands break the package on
+purpose in a temporary copy ([`docs/demo/break_copy.py`](docs/demo/break_copy.py)): a POA&M row that
+cites a control the plan does not contain, and a control outcome edited without regenerating. Both
+are caught.
+
+## Results
+
+Measured on 2026-12-07 from a fresh clone, Windows 11, Python 3.13, `python tools/verify.py`:
+
+| What | Result |
+|---|---|
+| Controls in the SSP | 41: all 31 rows of the lab CSV plus 10 governance controls this package implements (AC-1, AU-1, AU-11, CA-5, CM-1, CM-3, CP-2, CP-4, IR-8, PL-2) |
+| Assessment outcomes | 31 Satisfied, 9 Partially satisfied, 1 To be executed |
+| Origination | 26 system-specific, 14 shared, 1 inherited |
+| OSCAL output | 41 implemented-requirements, 18 components, 255 UUIDs, all internal references resolve |
+| Cross-document consistency | 284 control mentions across POA&M, policies and plans, all in the catalog |
+| POA&M | 15 items (3 High, 5 Moderate, 7 Low) citing 24 controls |
+| Risk register | 12 risks, ratings agree with the POA&M |
+| Relative links | 81 checked, 0 broken |
+| FIPS 199 | Moderate (C Moderate, I Moderate, A Low) |
+| Break test: POA&M cites AC-99 | 3 failures reported, exit 1 |
+| Break test: CP-4 outcome edited, not regenerated | stale SAR table and stale heatmap reported, exit 1 |
+
+The lab README says "29 controls"; its CSV has 31 rows. This package follows the CSV.
+
+## Why this exists
 
 Most SSPs I have read are copied from a template and edited until the control text sounds right. They
 say "the organization employs least privilege" without naming a role, a scope or a test. They drift
@@ -35,7 +82,9 @@ if the two drift apart or if a POA&M item cites a control the plan does not cont
 | [`crosswalk/hipaa-security-rule.md`](crosswalk/hipaa-security-rule.md) | Implemented controls mapped to 45 CFR 164.308/310/312, gaps included |
 | [`vendor/third-party-risk-questionnaire.md`](vendor/third-party-risk-questionnaire.md) | SIG-lite style questionnaire and vendor tiering for this system |
 | [`templates/`](templates) | Blank versions of every artifact above |
-| [`tools/`](tools) | Generators and checks (Python 3 standard library only) |
+| [`tools/`](tools) | Generators and checks (Python 3 standard library only); [`tools/verify.py`](tools/verify.py) runs all of them |
+| [`docs/demo/`](docs/demo) | The coverage heatmap and terminal demo above, both rendered from real data and real runs |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How data, generators, checks and CI fit together |
 | [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) | How I would walk an interviewer or auditor through this, plus exercises |
 
 ## How the documents trace to code and evidence
@@ -55,45 +104,69 @@ file**. One example, AC-6 Least Privilege:
 Evidence links in the SSP and OSCAL point at the lab repository pinned to commit
 `4228b2e024690c520c5f317aac56666e8805a142`, so they keep pointing at the files that were assessed.
 
-How the pieces are generated:
-
-```
-data/lab-control-mapping.csv ──(derived, checked)──▶ data/controls.json
-                                                       │
-                     tools/build_oscal.py ◀────────────┤────────────▶ tools/render_docs.py
-                              │                                            │
-                       oscal/ssp.json                    ssp/SSP.md §11, §13 and the SAR results table
-```
-
 Continuous evidence for these controls is produced by a sibling project, `control-evidence-engine`.
 This package is the plan; that project keeps the evidence fresh.
 
-## Regenerate and check
+## How it fits together
 
-```bash
-python3 tools/build_oscal.py        # data/controls.json -> oscal/ssp.json
-python3 tools/render_docs.py        # data/controls.json -> generated sections of SSP.md and SAR
-python3 tools/check_oscal.py        # required OSCAL fields, references, every CSV control present
-python3 tools/check_consistency.py  # control IDs in POA&M/policies/plans exist; CSV agreement; risk math
-python3 tools/check_links.py        # relative Markdown links resolve
+```mermaid
+flowchart LR
+  csv[data/lab-control-mapping.csv<br/>copied from the lab] -->|derived, checked| data[data/controls.json<br/>single source]
+  data --> bo[tools/build_oscal.py] --> oscal[oscal/ssp.json<br/>OSCAL 1.1.2 SSP]
+  data --> rd[tools/render_docs.py] --> md[ssp/SSP.md sections 11 and 13<br/>SAR results table]
+  data --> rh[tools/render_heatmap.py] --> svg[docs/demo/coverage-heatmap.svg]
+  poam[poam/POAM.csv] --> rh
+  hand[hand-written: SSP body, POA&M,<br/>risk register, policies, plans] --> cc
+  oscal --> co[check_oscal.py]
+  md --> cc[check_consistency.py]
+  data --> cc
+  poam --> cc
+  md --> cl[check_links.py]
+  co & cc & cl --> ci{CI: regenerate,<br/>git diff, checks}
 ```
 
-CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs all five and fails if regenerating
-changes `oscal/ssp.json` or the rendered Markdown, so a stale generated file cannot be merged.
+More detail, including what each check does and does not cover, is in
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-To change a control, edit `data/controls.json`, run the two generators, and commit the data and the
-generated files together.
+## Regenerate and check, step by step
 
-## Numbers
+`tools/verify.py` runs these in order. On macOS and Linux `python3` may be the command; on Windows it is usually `python`.
 
-| | |
-|---|---|
-| Controls in the SSP | 41: all 31 rows of the lab CSV plus 10 governance controls this package implements (AC-1, AU-1, AU-11, CA-5, CM-1, CM-3, CP-2, CP-4, IR-8, PL-2) |
-| Assessment outcomes | 31 Satisfied, 9 Partially satisfied, 1 To be executed |
-| FIPS 199 | Moderate (C Moderate, I Moderate, A Low) |
-| POA&M | 15 items: 3 High, 5 Moderate, 7 Low |
+```bash
+python tools/build_oscal.py            # data/controls.json -> oscal/ssp.json
+python tools/render_docs.py            # data/controls.json -> generated sections of SSP.md and SAR
+python tools/render_heatmap.py         # data + POA&M -> docs/demo/coverage-heatmap.svg (--check to verify only)
+python tools/check_oscal.py            # required OSCAL fields, references, every CSV control present
+python tools/check_consistency.py      # control IDs in POA&M/policies/plans exist; CSV agreement; risk math
+python tools/check_links.py            # relative Markdown links resolve
+python tools/render_demo.py docs/demo/demo.json   # re-record the terminal demo (timings will differ)
+```
 
-The lab README says "29 controls"; its CSV has 31 rows. This package follows the CSV.
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the generators and checks and fails if
+regenerating changes `oscal/ssp.json`, the rendered Markdown or the heatmap, so a stale generated file
+cannot be merged.
+
+To change a control, edit `data/controls.json`, run `python tools/verify.py`, and commit the data and
+the generated files together. [CONTRIBUTING.md](CONTRIBUTING.md) has the details.
+
+## How it compares
+
+These are differences in scope, not a ranking. Each of the projects below does something this repo does not.
+
+| Project | What it is | How this repo differs |
+|---|---|---|
+| [NIST OSCAL content](https://github.com/usnistgov/oscal-content) | The official 800-53 catalogs and baseline profiles in OSCAL | This package consumes that work: `oscal/ssp.json` imports the Rev 5 Moderate profile from it. It is one system's plan, not a catalog. |
+| [NIST oscal-cli](https://github.com/usnistgov/oscal-cli) | Java CLI that validates and converts OSCAL against the official schemas | My `check_oscal.py` is structural only and does not run the NIST schema. If you need schema validity, run oscal-cli on `oscal/ssp.json`. |
+| [compliance-trestle](https://github.com/oscal-compass/compliance-trestle) | Python tooling for authoring and managing OSCAL documents, with Markdown round-tripping | Trestle is a general tool for many documents and teams. This repo is one worked package with about 1,200 lines of standard-library Python you can read in an evening. |
+| [GSA FedRAMP automation](https://github.com/GSA/fedramp-automation) | FedRAMP's OSCAL templates, guides and validation rules | I have not applied FedRAMP's extensions or validation rules, and this is not a FedRAMP package. |
+| GovReady-Q style compliance servers | A web app that builds SSPs from questionnaires and component libraries | No server and no database here: everything is files in git, reviewed in pull requests. |
+
+## When not to use it
+
+- **You need an authorization package.** This is a self-assessed lab with no Authorizing Official. Use it to learn the structure or as a starting point, not as something to submit.
+- **You need schema-valid or FedRAMP-valid OSCAL today.** The checks here are structural. Run `oscal-cli` and FedRAMP's rules first.
+- **You manage many systems or many authors.** Purpose-built tooling such as compliance-trestle scales better than a single `controls.json`.
+- **Your system is not this lab.** The control text names this lab's resources. The blank [`templates/`](templates) are generic; the filled documents are not.
 
 ## Limitations
 
@@ -117,3 +190,10 @@ The lab README says "29 controls"; its CSV has 31 rows. This package follows the
 - **SP 800-60 provisional impact values** are taken from SP 800-60 Vol. 2 Rev 1 and should be
   rechecked against the current revision before reuse.
 - No personal data is included. People are referred to by role title only.
+
+## Contributing, security, license
+
+Bug reports, corrections to control text and new checks are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md)
+and the [good first issues](https://github.com/Saivignesh-1177/grc-ssp-package/labels/good%20first%20issue).
+This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md). Report security problems privately as
+described in [SECURITY.md](SECURITY.md). MIT licensed, see [LICENSE](LICENSE).

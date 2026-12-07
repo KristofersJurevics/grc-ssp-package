@@ -1,0 +1,28 @@
+name: Feature or improvement
+description: A new check, a better generator, or a document that is missing or wrong.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve
+      description: What can't you do, or what is wrong, today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: The change you have in mind. For a control statement, name the control ID and the file.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints
+      options:
+        - label: The change keeps the tools standard library only and offline, or I explain why it cannot.
