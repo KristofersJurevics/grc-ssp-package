@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: OSCAL and document consistency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Python version (runner's python3, stdlib only)
+        run: python3 --version
+
+      - name: Regenerate OSCAL and rendered sections; fail if anything was stale
+        run: |
+          python3 tools/build_oscal.py
+          python3 tools/render_docs.py
+          if ! git diff --exit-code -- oscal/ssp.json ssp/SSP.md assessment/SAP-and-SAR.md; then
+            echo "::error::Generated files are out of date. Run tools/build_oscal.py and tools/render_docs.py and commit the result."
+            exit 1
+          fi
+
+      - name: OSCAL structural checks
+        run: python3 tools/check_oscal.py
+
+      - name: Control IDs, POA&M, risk register and CSV consistency
+        run: python3 tools/check_consistency.py
+
+      - name: Relative links resolve
+        run: python3 tools/check_links.py
