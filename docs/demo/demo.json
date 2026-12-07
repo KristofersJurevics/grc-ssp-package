@@ -1,11 +1,27 @@
 {
-  "title": "grc-ssp-package: regenerate, verify, then break it on purpose",
+  "title": "grc-ssp-package: verify, then break it on purpose",
   "out": "docs/demo/demo.svg",
   "cwd": ".",
-  "width_cols": 92,
+  "width_cols": 62,
   "steps": [
-    {"cmd": "python tools/verify.py", "max_lines": 20, "expect_exit": 0},
-    {"cmd": "python docs/demo/break_copy.py poam   # temp copy: POA&M row citing AC-99", "run": "python docs/demo/break_copy.py poam", "max_lines": 8, "expect_exit": 1},
-    {"cmd": "python docs/demo/break_copy.py stale  # temp copy: CP-4 marked Satisfied, not regenerated", "run": "python docs/demo/break_copy.py stale", "max_lines": 6, "keep": "tail", "expect_exit": 1}
-  ]
+    {
+      "cmd": "python tools/verify.py",
+      "max_lines": 20,
+      "expect_exit": 0
+    },
+    {
+      "cmd": "python docs/demo/break_copy.py poam   # cites AC-99",
+      "run": "python docs/demo/break_copy.py poam",
+      "max_lines": 8,
+      "expect_exit": 1
+    },
+    {
+      "cmd": "python docs/demo/break_copy.py stale  # CP-4 edited",
+      "run": "python docs/demo/break_copy.py stale",
+      "max_lines": 5,
+      "keep": "tail",
+      "expect_exit": 1
+    }
+  ],
+  "accent": "#2b8a3e"
 }

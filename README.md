@@ -40,6 +40,7 @@ Measured on 2026-12-07 from a fresh clone, Windows 11, Python 3.13, `python tool
 
 | What | Result |
 |---|---|
+| Fresh clone plus `verify.py`, wall time | 6.7 s (verify alone: 1.8 to 7.3 s across my runs) |
 | Controls in the SSP | 41: all 31 rows of the lab CSV plus 10 governance controls this package implements (AC-1, AU-1, AU-11, CA-5, CM-1, CM-3, CP-2, CP-4, IR-8, PL-2) |
 | Assessment outcomes | 31 Satisfied, 9 Partially satisfied, 1 To be executed |
 | Origination | 26 system-specific, 14 shared, 1 inherited |

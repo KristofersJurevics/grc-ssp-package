@@ -1,461 +1,449 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1054" height="586" viewBox="0 0 1054 586" role="img" aria-label="Control coverage: Azure IAM Zero Trust Lab SSP">
-<title>Control coverage: Azure IAM Zero Trust Lab SSP</title>
-<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif} .id{font-size:12px;font-weight:600} .sm{font-size:10.5px} .hd{font-size:13px;font-weight:600}</style>
-<rect width="1054" height="586" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
-<text x="24" y="34" fill="#1f2328" style="font-size:18px;font-weight:600">Control coverage: Azure IAM Zero Trust Lab SSP</text>
-<text x="24" y="58" fill="#59636e" style="font-size:13px">41 controls (31 from the lab mapping, 10 added by this package). 31 Satisfied, 9 Partially satisfied, 1 To be executed. 15 POA&amp;M items cite 24 controls.</text>
-<text x="59.0" y="96" fill="#1f2328" class="hd" text-anchor="middle">AC</text>
-<text x="59.0" y="108" fill="#59636e" class="sm" text-anchor="middle">8</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="712" height="968" viewBox="0 0 712 968" role="img" aria-label="Control coverage, Azure IAM Zero Trust Lab SSP">
+<title>Control coverage, Azure IAM Zero Trust Lab SSP</title>
+<style>text{font-family:"Arial Narrow","Roboto Condensed","Liberation Sans Narrow",Arial,sans-serif;font-stretch:condensed;fill:#000000} .id{font-size:17px;font-weight:700} .sm{font-size:14px} .hd{font-size:17px;font-weight:700} .lg{font-size:17px} .t{font-size:26px;font-weight:700}</style>
+<rect x="0.5" y="0.5" width="711" height="967" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="24" y="38" class="t">Control coverage, Azure IAM Zero Trust Lab SSP</text>
+<text x="24" y="66" class="lg">41 controls: 31 from the lab mapping, 10 added by this package. NIST SP 800-53 Rev 5.</text>
+<text x="24" y="88" class="lg" fill="#4a4a4a">Tiles grouped by family. Fill = assessment outcome.</text>
+<line x1="596.0" y1="104" x2="596.0" y2="775" stroke="#d9d9d9" stroke-width="1"/>
+<line x1="500.0" y1="104" x2="500.0" y2="775" stroke="#d9d9d9" stroke-width="1"/>
+<line x1="404.0" y1="104" x2="404.0" y2="775" stroke="#d9d9d9" stroke-width="1"/>
+<line x1="308.0" y1="104" x2="308.0" y2="775" stroke="#d9d9d9" stroke-width="1"/>
+<line x1="212.0" y1="104" x2="212.0" y2="775" stroke="#d9d9d9" stroke-width="1"/>
+<line x1="116.0" y1="104" x2="116.0" y2="775" stroke="#d9d9d9" stroke-width="1"/>
+<line x1="24" y1="104" x2="688" y2="104" stroke="#000000" stroke-width="1"/>
+<text x="24" y="124" class="hd">AC</text>
+<text x="112" y="124" class="sm" fill="#4a4a4a" text-anchor="end">8</text>
 <g><title>AC-1 Policy and Procedures
 Outcome: Partially satisfied
 Origination: system-specific
 Evidence: PKG-POL
 POA&amp;M: POAM-014 (Low)</title>
-<rect x="24" y="116" width="70" height="44" rx="4" fill="#fbb315"/>
-<text x="31" y="134" fill="#0b0b0b" class="id">AC-1</text>
-<text x="31" y="151" fill="#0b0b0b" class="sm">◐ SYS</text>
-<circle cx="83" cy="146" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="83" y="149.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="24.5" y="134.5" width="87" height="47" fill="#cfe6d4" stroke="#2b8a3e" stroke-width="1"/>
+<text x="30" y="154" fill="#000000" class="id">AC-1</text>
+<text x="30" y="173" fill="#000000" class="sm">PART</text>
+<text x="106" y="173" fill="#000000" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
 <g><title>AC-2 Account Management
 Outcome: Satisfied
 Origination: system-specific
 Evidence: EVD-004
 POA&amp;M: none</title>
-<rect x="24" y="164" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="31" y="182" fill="#ffffff" class="id">AC-2</text>
-<text x="31" y="199" fill="#ffffff" class="sm">✓ SYS</text>
+<rect x="24.5" y="187.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="30" y="207" fill="#ffffff" class="id">AC-2</text>
+<text x="30" y="226" fill="#ffffff" class="sm">SAT</text>
 </g>
 <g><title>AC-3 Access Enforcement
 Outcome: Satisfied
 Origination: shared
 Evidence: EVD-005, EVD-007
 POA&amp;M: none</title>
-<rect x="24" y="212" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="31" y="230" fill="#ffffff" class="id">AC-3</text>
-<text x="31" y="247" fill="#ffffff" class="sm">✓ SHR</text>
+<rect x="24.5" y="240.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="30" y="260" fill="#ffffff" class="id">AC-3</text>
+<text x="30" y="279" fill="#ffffff" class="sm">SAT</text>
 </g>
 <g><title>AC-6 Least Privilege
 Outcome: Satisfied
 Origination: system-specific
 Evidence: EVD-004, EVD-007
 POA&amp;M: POAM-007 (Moderate)</title>
-<rect x="24" y="260" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="31" y="278" fill="#ffffff" class="id">AC-6</text>
-<text x="31" y="295" fill="#ffffff" class="sm">✓ SYS</text>
-<circle cx="83" cy="290" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="83" y="293.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="24.5" y="293.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="30" y="313" fill="#ffffff" class="id">AC-6</text>
+<text x="30" y="332" fill="#ffffff" class="sm">SAT</text>
+<text x="106" y="332" fill="#ffffff" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
 <g><title>AC-6(1) Authorize Access to Security Functions
 Outcome: Satisfied
 Origination: system-specific
 Evidence: EVD-004, EVD-010
 POA&amp;M: POAM-005 (High)</title>
-<rect x="24" y="308" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="31" y="326" fill="#ffffff" class="id">AC-6(1)</text>
-<text x="31" y="343" fill="#ffffff" class="sm">✓ SYS</text>
-<circle cx="83" cy="338" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="83" y="341.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="24.5" y="346.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="30" y="366" fill="#ffffff" class="id">AC-6(1)</text>
+<text x="30" y="385" fill="#ffffff" class="sm">SAT</text>
+<text x="106" y="385" fill="#ffffff" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
 <g><title>AC-6(9) Log Use of Privileged Functions
 Outcome: Satisfied
 Origination: shared
 Evidence: EVD-006, EVD-009
 POA&amp;M: none</title>
-<rect x="24" y="356" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="31" y="374" fill="#ffffff" class="id">AC-6(9)</text>
-<text x="31" y="391" fill="#ffffff" class="sm">✓ SHR</text>
+<rect x="24.5" y="399.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="30" y="419" fill="#ffffff" class="id">AC-6(9)</text>
+<text x="30" y="438" fill="#ffffff" class="sm">SAT</text>
 </g>
 <g><title>AC-6(10) Prohibit Non-privileged Users from Executing Privileged Functions
 Outcome: Satisfied
 Origination: system-specific
 Evidence: EVD-007
 POA&amp;M: POAM-011 (Low)</title>
-<rect x="24" y="404" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="31" y="422" fill="#ffffff" class="id">AC-6(10)</text>
-<text x="31" y="439" fill="#ffffff" class="sm">✓ SYS</text>
-<circle cx="83" cy="434" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="83" y="437.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="24.5" y="452.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="30" y="472" fill="#ffffff" class="id">AC-6(10)</text>
+<text x="30" y="491" fill="#ffffff" class="sm">SAT</text>
+<text x="106" y="491" fill="#ffffff" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
 <g><title>AC-7 Unsuccessful Logon Attempts
 Outcome: Satisfied
 Origination: system-specific
 Evidence: EVD-013
 POA&amp;M: none</title>
-<rect x="24" y="452" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="31" y="470" fill="#ffffff" class="id">AC-7</text>
-<text x="31" y="487" fill="#ffffff" class="sm">✓ SYS</text>
+<rect x="24.5" y="505.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="30" y="525" fill="#ffffff" class="id">AC-7</text>
+<text x="30" y="544" fill="#ffffff" class="sm">SAT</text>
 </g>
-<text x="137.0" y="96" fill="#1f2328" class="hd" text-anchor="middle">AU</text>
-<text x="137.0" y="108" fill="#59636e" class="sm" text-anchor="middle">6</text>
+<text x="120" y="124" class="hd">AU</text>
+<text x="208" y="124" class="sm" fill="#4a4a4a" text-anchor="end">6</text>
 <g><title>AU-1 Policy and Procedures
 Outcome: Partially satisfied
 Origination: system-specific
 Evidence: PKG-POL
 POA&amp;M: POAM-014 (Low)</title>
-<rect x="102" y="116" width="70" height="44" rx="4" fill="#fbb315"/>
-<text x="109" y="134" fill="#0b0b0b" class="id">AU-1</text>
-<text x="109" y="151" fill="#0b0b0b" class="sm">◐ SYS</text>
-<circle cx="161" cy="146" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="161" y="149.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="120.5" y="134.5" width="87" height="47" fill="#cfe6d4" stroke="#2b8a3e" stroke-width="1"/>
+<text x="126" y="154" fill="#000000" class="id">AU-1</text>
+<text x="126" y="173" fill="#000000" class="sm">PART</text>
+<text x="202" y="173" fill="#000000" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
 <g><title>AU-2 Event Logging
 Outcome: Satisfied
 Origination: system-specific
 Evidence: EVD-006
 POA&amp;M: none</title>
-<rect x="102" y="164" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="109" y="182" fill="#ffffff" class="id">AU-2</text>
-<text x="109" y="199" fill="#ffffff" class="sm">✓ SYS</text>
+<rect x="120.5" y="187.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="126" y="207" fill="#ffffff" class="id">AU-2</text>
+<text x="126" y="226" fill="#ffffff" class="sm">SAT</text>
 </g>
 <g><title>AU-6 Audit Record Review and Analysis
 Outcome: Satisfied
 Origination: system-specific
 Evidence: EVD-009
 POA&amp;M: POAM-008 (High)</title>
-<rect x="102" y="212" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="109" y="230" fill="#ffffff" class="id">AU-6</text>
-<text x="109" y="247" fill="#ffffff" class="sm">✓ SYS</text>
-<circle cx="161" cy="242" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="161" y="245.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="120.5" y="240.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="126" y="260" fill="#ffffff" class="id">AU-6</text>
+<text x="126" y="279" fill="#ffffff" class="sm">SAT</text>
+<text x="202" y="279" fill="#ffffff" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
 <g><title>AU-9 Protection of Audit Information
 Outcome: Satisfied
 Origination: shared
 Evidence: EVD-006, EVD-009
 POA&amp;M: POAM-010 (Moderate)</title>
-<rect x="102" y="260" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="109" y="278" fill="#ffffff" class="id">AU-9</text>
-<text x="109" y="295" fill="#ffffff" class="sm">✓ SHR</text>
-<circle cx="161" cy="290" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="161" y="293.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="120.5" y="293.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="126" y="313" fill="#ffffff" class="id">AU-9</text>
+<text x="126" y="332" fill="#ffffff" class="sm">SAT</text>
+<text x="202" y="332" fill="#ffffff" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
 <g><title>AU-11 Audit Record Retention
 Outcome: Satisfied
 Origination: shared
 Evidence: EVD-001
 POA&amp;M: none</title>
-<rect x="102" y="308" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="109" y="326" fill="#ffffff" class="id">AU-11</text>
-<text x="109" y="343" fill="#ffffff" class="sm">✓ SHR</text>
+<rect x="120.5" y="346.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="126" y="366" fill="#ffffff" class="id">AU-11</text>
+<text x="126" y="385" fill="#ffffff" class="sm">SAT</text>
 </g>
 <g><title>AU-12 Audit Record Generation
 Outcome: Satisfied
 Origination: shared
 Evidence: EVD-006, EVD-013
 POA&amp;M: none</title>
-<rect x="102" y="356" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="109" y="374" fill="#ffffff" class="id">AU-12</text>
-<text x="109" y="391" fill="#ffffff" class="sm">✓ SHR</text>
+<rect x="120.5" y="399.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="126" y="419" fill="#ffffff" class="id">AU-12</text>
+<text x="126" y="438" fill="#ffffff" class="sm">SAT</text>
 </g>
-<text x="215.0" y="96" fill="#1f2328" class="hd" text-anchor="middle">CA</text>
-<text x="215.0" y="108" fill="#59636e" class="sm" text-anchor="middle">2</text>
+<text x="216" y="124" class="hd">CA</text>
+<text x="304" y="124" class="sm" fill="#4a4a4a" text-anchor="end">2</text>
 <g><title>CA-5 Plan of Action and Milestones
 Outcome: Satisfied
 Origination: system-specific
 Evidence: PKG-POAM
 POA&amp;M: none</title>
-<rect x="180" y="116" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="187" y="134" fill="#ffffff" class="id">CA-5</text>
-<text x="187" y="151" fill="#ffffff" class="sm">✓ SYS</text>
+<rect x="216.5" y="134.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="222" y="154" fill="#ffffff" class="id">CA-5</text>
+<text x="222" y="173" fill="#ffffff" class="sm">SAT</text>
 </g>
 <g><title>CA-7 Continuous Monitoring
 Outcome: Satisfied
 Origination: shared
 Evidence: EVD-008, EVD-003
 POA&amp;M: POAM-015 (Low)</title>
-<rect x="180" y="164" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="187" y="182" fill="#ffffff" class="id">CA-7</text>
-<text x="187" y="199" fill="#ffffff" class="sm">✓ SHR</text>
-<circle cx="239" cy="194" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="239" y="197.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="216.5" y="187.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="222" y="207" fill="#ffffff" class="id">CA-7</text>
+<text x="222" y="226" fill="#ffffff" class="sm">SAT</text>
+<text x="298" y="226" fill="#ffffff" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
-<text x="293.0" y="96" fill="#1f2328" class="hd" text-anchor="middle">CM</text>
-<text x="293.0" y="108" fill="#59636e" class="sm" text-anchor="middle">5</text>
+<text x="312" y="124" class="hd">CM</text>
+<text x="400" y="124" class="sm" fill="#4a4a4a" text-anchor="end">5</text>
 <g><title>CM-1 Policy and Procedures
 Outcome: Partially satisfied
 Origination: system-specific
 Evidence: PKG-POL
 POA&amp;M: POAM-014 (Low)</title>
-<rect x="258" y="116" width="70" height="44" rx="4" fill="#fbb315"/>
-<text x="265" y="134" fill="#0b0b0b" class="id">CM-1</text>
-<text x="265" y="151" fill="#0b0b0b" class="sm">◐ SYS</text>
-<circle cx="317" cy="146" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="317" y="149.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="312.5" y="134.5" width="87" height="47" fill="#cfe6d4" stroke="#2b8a3e" stroke-width="1"/>
+<text x="318" y="154" fill="#000000" class="id">CM-1</text>
+<text x="318" y="173" fill="#000000" class="sm">PART</text>
+<text x="394" y="173" fill="#000000" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
 <g><title>CM-2 Baseline Configuration
 Outcome: Satisfied
 Origination: system-specific
 Evidence: EVD-001
 POA&amp;M: none</title>
-<rect x="258" y="164" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="265" y="182" fill="#ffffff" class="id">CM-2</text>
-<text x="265" y="199" fill="#ffffff" class="sm">✓ SYS</text>
+<rect x="312.5" y="187.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="318" y="207" fill="#ffffff" class="id">CM-2</text>
+<text x="318" y="226" fill="#ffffff" class="sm">SAT</text>
 </g>
 <g><title>CM-3 Configuration Change Control
 Outcome: Satisfied
 Origination: system-specific
 Evidence: EVD-010, EVD-002
 POA&amp;M: none</title>
-<rect x="258" y="212" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="265" y="230" fill="#ffffff" class="id">CM-3</text>
-<text x="265" y="247" fill="#ffffff" class="sm">✓ SYS</text>
+<rect x="312.5" y="240.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="318" y="260" fill="#ffffff" class="id">CM-3</text>
+<text x="318" y="279" fill="#ffffff" class="sm">SAT</text>
 </g>
 <g><title>CM-6 Configuration Settings
 Outcome: Satisfied
 Origination: shared
 Evidence: EVD-008
 POA&amp;M: POAM-015 (Low)</title>
-<rect x="258" y="260" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="265" y="278" fill="#ffffff" class="id">CM-6</text>
-<text x="265" y="295" fill="#ffffff" class="sm">✓ SHR</text>
-<circle cx="317" cy="290" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="317" y="293.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="312.5" y="293.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="318" y="313" fill="#ffffff" class="id">CM-6</text>
+<text x="318" y="332" fill="#ffffff" class="sm">SAT</text>
+<text x="394" y="332" fill="#ffffff" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
 <g><title>CM-7 Least Functionality
 Outcome: Satisfied
 Origination: system-specific
 Evidence: EVD-005, EVD-013
 POA&amp;M: POAM-003 (Low)</title>
-<rect x="258" y="308" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="265" y="326" fill="#ffffff" class="id">CM-7</text>
-<text x="265" y="343" fill="#ffffff" class="sm">✓ SYS</text>
-<circle cx="317" cy="338" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="317" y="341.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="312.5" y="346.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="318" y="366" fill="#ffffff" class="id">CM-7</text>
+<text x="318" y="385" fill="#ffffff" class="sm">SAT</text>
+<text x="394" y="385" fill="#ffffff" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
-<text x="371.0" y="96" fill="#1f2328" class="hd" text-anchor="middle">CP</text>
-<text x="371.0" y="108" fill="#59636e" class="sm" text-anchor="middle">3</text>
+<text x="408" y="124" class="hd">CP</text>
+<text x="496" y="124" class="sm" fill="#4a4a4a" text-anchor="end">3</text>
 <g><title>CP-2 Contingency Plan
 Outcome: Partially satisfied
 Origination: system-specific
 Evidence: PKG-CP
 POA&amp;M: POAM-012 (Moderate)</title>
-<rect x="336" y="116" width="70" height="44" rx="4" fill="#fbb315"/>
-<text x="343" y="134" fill="#0b0b0b" class="id">CP-2</text>
-<text x="343" y="151" fill="#0b0b0b" class="sm">◐ SYS</text>
-<circle cx="395" cy="146" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="395" y="149.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="408.5" y="134.5" width="87" height="47" fill="#cfe6d4" stroke="#2b8a3e" stroke-width="1"/>
+<text x="414" y="154" fill="#000000" class="id">CP-2</text>
+<text x="414" y="173" fill="#000000" class="sm">PART</text>
+<text x="490" y="173" fill="#000000" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
 <g><title>CP-4 Contingency Plan Testing
 Outcome: To be executed
 Origination: system-specific
 Evidence: PKG-CP
 POA&amp;M: POAM-012 (Moderate)</title>
-<rect x="336" y="164" width="70" height="44" rx="4" fill="#8b949e"/>
-<text x="343" y="182" fill="#ffffff" class="id">CP-4</text>
-<text x="343" y="199" fill="#ffffff" class="sm">○ SYS</text>
-<circle cx="395" cy="194" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="395" y="197.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="408.5" y="187.5" width="87" height="47" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="414" y="207" fill="#000000" class="id">CP-4</text>
+<text x="414" y="226" fill="#000000" class="sm">TBE</text>
+<text x="490" y="226" fill="#000000" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
 <g><title>CP-10 System Recovery and Reconstitution
 Outcome: Satisfied
 Origination: shared
 Evidence: EVD-005
 POA&amp;M: POAM-012 (Moderate)</title>
-<rect x="336" y="212" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="343" y="230" fill="#ffffff" class="id">CP-10</text>
-<text x="343" y="247" fill="#ffffff" class="sm">✓ SHR</text>
-<circle cx="395" cy="242" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="395" y="245.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="408.5" y="240.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="414" y="260" fill="#ffffff" class="id">CP-10</text>
+<text x="414" y="279" fill="#ffffff" class="sm">SAT</text>
+<text x="490" y="279" fill="#ffffff" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
-<text x="449.0" y="96" fill="#1f2328" class="hd" text-anchor="middle">IA</text>
-<text x="449.0" y="108" fill="#59636e" class="sm" text-anchor="middle">5</text>
+<text x="504" y="124" class="hd">IA</text>
+<text x="592" y="124" class="sm" fill="#4a4a4a" text-anchor="end">5</text>
 <g><title>IA-2 Identification and Authentication (Organizational Users)
 Outcome: Partially satisfied
 Origination: shared
 Evidence: EVD-011
 POA&amp;M: POAM-005 (High)</title>
-<rect x="414" y="116" width="70" height="44" rx="4" fill="#fbb315"/>
-<text x="421" y="134" fill="#0b0b0b" class="id">IA-2</text>
-<text x="421" y="151" fill="#0b0b0b" class="sm">◐ SHR</text>
-<circle cx="473" cy="146" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="473" y="149.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="504.5" y="134.5" width="87" height="47" fill="#cfe6d4" stroke="#2b8a3e" stroke-width="1"/>
+<text x="510" y="154" fill="#000000" class="id">IA-2</text>
+<text x="510" y="173" fill="#000000" class="sm">PART</text>
+<text x="586" y="173" fill="#000000" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
 <g><title>IA-4 Identifier Management
 Outcome: Satisfied
 Origination: system-specific
 Evidence: EVD-004
 POA&amp;M: none</title>
-<rect x="414" y="164" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="421" y="182" fill="#ffffff" class="id">IA-4</text>
-<text x="421" y="199" fill="#ffffff" class="sm">✓ SYS</text>
+<rect x="504.5" y="187.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="510" y="207" fill="#ffffff" class="id">IA-4</text>
+<text x="510" y="226" fill="#ffffff" class="sm">SAT</text>
 </g>
 <g><title>IA-5 Authenticator Management
 Outcome: Satisfied
 Origination: shared
 Evidence: EVD-002, EVD-010
 POA&amp;M: POAM-006 (Moderate)</title>
-<rect x="414" y="212" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="421" y="230" fill="#ffffff" class="id">IA-5</text>
-<text x="421" y="247" fill="#ffffff" class="sm">✓ SHR</text>
-<circle cx="473" cy="242" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="473" y="245.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="504.5" y="240.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="510" y="260" fill="#ffffff" class="id">IA-5</text>
+<text x="510" y="279" fill="#ffffff" class="sm">SAT</text>
+<text x="586" y="279" fill="#ffffff" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
 <g><title>IA-5(7) No Embedded Unencrypted Static Authenticators
 Outcome: Satisfied
 Origination: system-specific
 Evidence: EVD-003
 POA&amp;M: none</title>
-<rect x="414" y="260" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="421" y="278" fill="#ffffff" class="id">IA-5(7)</text>
-<text x="421" y="295" fill="#ffffff" class="sm">✓ SYS</text>
+<rect x="504.5" y="293.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="510" y="313" fill="#ffffff" class="id">IA-5(7)</text>
+<text x="510" y="332" fill="#ffffff" class="sm">SAT</text>
 </g>
 <g><title>IA-9 Service Identification and Authentication
 Outcome: Satisfied
 Origination: shared
 Evidence: EVD-007, EVD-013
 POA&amp;M: none</title>
-<rect x="414" y="308" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="421" y="326" fill="#ffffff" class="id">IA-9</text>
-<text x="421" y="343" fill="#ffffff" class="sm">✓ SHR</text>
+<rect x="504.5" y="346.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="510" y="366" fill="#ffffff" class="id">IA-9</text>
+<text x="510" y="385" fill="#ffffff" class="sm">SAT</text>
 </g>
-<text x="527.0" y="96" fill="#1f2328" class="hd" text-anchor="middle">IR</text>
-<text x="527.0" y="108" fill="#59636e" class="sm" text-anchor="middle">2</text>
+<text x="600" y="124" class="hd">IR</text>
+<text x="688" y="124" class="sm" fill="#4a4a4a" text-anchor="end">2</text>
 <g><title>IR-4 Incident Handling
 Outcome: Partially satisfied
 Origination: system-specific
 Evidence: EVD-009, PKG-IRP
 POA&amp;M: POAM-010 (Moderate)</title>
-<rect x="492" y="116" width="70" height="44" rx="4" fill="#fbb315"/>
-<text x="499" y="134" fill="#0b0b0b" class="id">IR-4</text>
-<text x="499" y="151" fill="#0b0b0b" class="sm">◐ SYS</text>
-<circle cx="551" cy="146" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="551" y="149.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="600.5" y="134.5" width="87" height="47" fill="#cfe6d4" stroke="#2b8a3e" stroke-width="1"/>
+<text x="606" y="154" fill="#000000" class="id">IR-4</text>
+<text x="606" y="173" fill="#000000" class="sm">PART</text>
+<text x="682" y="173" fill="#000000" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
 <g><title>IR-8 Incident Response Plan
 Outcome: Partially satisfied
 Origination: system-specific
 Evidence: PKG-IRP
 POA&amp;M: POAM-010 (Moderate)</title>
-<rect x="492" y="164" width="70" height="44" rx="4" fill="#fbb315"/>
-<text x="499" y="182" fill="#0b0b0b" class="id">IR-8</text>
-<text x="499" y="199" fill="#0b0b0b" class="sm">◐ SYS</text>
-<circle cx="551" cy="194" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="551" y="197.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="600.5" y="187.5" width="87" height="47" fill="#cfe6d4" stroke="#2b8a3e" stroke-width="1"/>
+<text x="606" y="207" fill="#000000" class="id">IR-8</text>
+<text x="606" y="226" fill="#000000" class="sm">PART</text>
+<text x="682" y="226" fill="#000000" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
-<text x="605.0" y="96" fill="#1f2328" class="hd" text-anchor="middle">PL</text>
-<text x="605.0" y="108" fill="#59636e" class="sm" text-anchor="middle">1</text>
+<line x1="24" y1="572" x2="688" y2="572" stroke="#000000" stroke-width="1"/>
+<text x="24" y="592" class="hd">PL</text>
+<text x="112" y="592" class="sm" fill="#4a4a4a" text-anchor="end">1</text>
 <g><title>PL-2 System Security and Privacy Plans
 Outcome: Partially satisfied
 Origination: system-specific
 Evidence: PKG-SSP
 POA&amp;M: POAM-014 (Low)</title>
-<rect x="570" y="116" width="70" height="44" rx="4" fill="#fbb315"/>
-<text x="577" y="134" fill="#0b0b0b" class="id">PL-2</text>
-<text x="577" y="151" fill="#0b0b0b" class="sm">◐ SYS</text>
-<circle cx="629" cy="146" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="629" y="149.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="24.5" y="602.5" width="87" height="47" fill="#cfe6d4" stroke="#2b8a3e" stroke-width="1"/>
+<text x="30" y="622" fill="#000000" class="id">PL-2</text>
+<text x="30" y="641" fill="#000000" class="sm">PART</text>
+<text x="106" y="641" fill="#000000" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
-<text x="683.0" y="96" fill="#1f2328" class="hd" text-anchor="middle">RA</text>
-<text x="683.0" y="108" fill="#59636e" class="sm" text-anchor="middle">2</text>
+<text x="120" y="592" class="hd">RA</text>
+<text x="208" y="592" class="sm" fill="#4a4a4a" text-anchor="end">2</text>
 <g><title>RA-3 Risk Assessment
 Outcome: Satisfied
 Origination: system-specific
 Evidence: EVD-002
 POA&amp;M: none</title>
-<rect x="648" y="116" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="655" y="134" fill="#ffffff" class="id">RA-3</text>
-<text x="655" y="151" fill="#ffffff" class="sm">✓ SYS</text>
+<rect x="120.5" y="602.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="126" y="622" fill="#ffffff" class="id">RA-3</text>
+<text x="126" y="641" fill="#ffffff" class="sm">SAT</text>
 </g>
 <g><title>RA-5 Vulnerability Monitoring and Scanning
 Outcome: Satisfied
 Origination: shared
 Evidence: EVD-003, EVD-012
 POA&amp;M: none</title>
-<rect x="648" y="164" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="655" y="182" fill="#ffffff" class="id">RA-5</text>
-<text x="655" y="199" fill="#ffffff" class="sm">✓ SHR</text>
+<rect x="120.5" y="655.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="126" y="675" fill="#ffffff" class="id">RA-5</text>
+<text x="126" y="694" fill="#ffffff" class="sm">SAT</text>
 </g>
-<text x="761.0" y="96" fill="#1f2328" class="hd" text-anchor="middle">SA</text>
-<text x="761.0" y="108" fill="#59636e" class="sm" text-anchor="middle">1</text>
+<text x="216" y="592" class="hd">SA</text>
+<text x="304" y="592" class="sm" fill="#4a4a4a" text-anchor="end">1</text>
 <g><title>SA-11 Developer Testing and Evaluation
 Outcome: Satisfied
 Origination: system-specific
 Evidence: EVD-002
 POA&amp;M: none</title>
-<rect x="726" y="116" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="733" y="134" fill="#ffffff" class="id">SA-11</text>
-<text x="733" y="151" fill="#ffffff" class="sm">✓ SYS</text>
+<rect x="216.5" y="602.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="222" y="622" fill="#ffffff" class="id">SA-11</text>
+<text x="222" y="641" fill="#ffffff" class="sm">SAT</text>
 </g>
-<text x="839.0" y="96" fill="#1f2328" class="hd" text-anchor="middle">SC</text>
-<text x="839.0" y="108" fill="#59636e" class="sm" text-anchor="middle">3</text>
+<text x="312" y="592" class="hd">SC</text>
+<text x="400" y="592" class="sm" fill="#4a4a4a" text-anchor="end">3</text>
 <g><title>SC-7 Boundary Protection
 Outcome: Partially satisfied
 Origination: shared
 Evidence: EVD-005, EVD-007
 POA&amp;M: POAM-001 (Moderate), POAM-002 (High), POAM-008 (High), POAM-011 (Low)</title>
-<rect x="804" y="116" width="70" height="44" rx="4" fill="#fbb315"/>
-<text x="811" y="134" fill="#0b0b0b" class="id">SC-7</text>
-<text x="811" y="151" fill="#0b0b0b" class="sm">◐ SHR</text>
-<circle cx="863" cy="146" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="863" y="149.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">4</text>
+<rect x="312.5" y="602.5" width="87" height="47" fill="#cfe6d4" stroke="#2b8a3e" stroke-width="1"/>
+<text x="318" y="622" fill="#000000" class="id">SC-7</text>
+<text x="318" y="641" fill="#000000" class="sm">PART</text>
+<text x="394" y="641" fill="#000000" class="sm" text-anchor="end" style="font-weight:700">P4</text>
 </g>
 <g><title>SC-8 Transmission Confidentiality and Integrity
 Outcome: Satisfied
 Origination: inherited
 Evidence: EVD-007
 POA&amp;M: POAM-013 (Low)</title>
-<rect x="804" y="164" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="811" y="182" fill="#ffffff" class="id">SC-8</text>
-<text x="811" y="199" fill="#ffffff" class="sm">✓ INH</text>
-<circle cx="863" cy="194" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="863" y="197.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="312.5" y="655.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="318" y="675" fill="#ffffff" class="id">SC-8</text>
+<text x="318" y="694" fill="#ffffff" class="sm">SAT</text>
+<text x="394" y="694" fill="#ffffff" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
 <g><title>SC-28 Protection of Information at Rest
 Outcome: Satisfied
 Origination: shared
 Evidence: EVD-005
 POA&amp;M: POAM-004 (Low)</title>
-<rect x="804" y="212" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="811" y="230" fill="#ffffff" class="id">SC-28</text>
-<text x="811" y="247" fill="#ffffff" class="sm">✓ SHR</text>
-<circle cx="863" cy="242" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="863" y="245.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="312.5" y="708.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="318" y="728" fill="#ffffff" class="id">SC-28</text>
+<text x="318" y="747" fill="#ffffff" class="sm">SAT</text>
+<text x="394" y="747" fill="#ffffff" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
-<text x="917.0" y="96" fill="#1f2328" class="hd" text-anchor="middle">SI</text>
-<text x="917.0" y="108" fill="#59636e" class="sm" text-anchor="middle">2</text>
+<text x="408" y="592" class="hd">SI</text>
+<text x="496" y="592" class="sm" fill="#4a4a4a" text-anchor="end">2</text>
 <g><title>SI-4 System Monitoring
 Outcome: Satisfied
 Origination: system-specific
 Evidence: EVD-009
 POA&amp;M: POAM-010 (Moderate)</title>
-<rect x="882" y="116" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="889" y="134" fill="#ffffff" class="id">SI-4</text>
-<text x="889" y="151" fill="#ffffff" class="sm">✓ SYS</text>
-<circle cx="941" cy="146" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="941" y="149.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="408.5" y="602.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="414" y="622" fill="#ffffff" class="id">SI-4</text>
+<text x="414" y="641" fill="#ffffff" class="sm">SAT</text>
+<text x="490" y="641" fill="#ffffff" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
 <g><title>SI-10 Information Input Validation
 Outcome: Satisfied
 Origination: system-specific
 Evidence: EVD-013
 POA&amp;M: POAM-009 (Low)</title>
-<rect x="882" y="164" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="889" y="182" fill="#ffffff" class="id">SI-10</text>
-<text x="889" y="199" fill="#ffffff" class="sm">✓ SYS</text>
-<circle cx="941" cy="194" r="8" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
-<text x="941" y="197.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">1</text>
+<rect x="408.5" y="655.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="414" y="675" fill="#ffffff" class="id">SI-10</text>
+<text x="414" y="694" fill="#ffffff" class="sm">SAT</text>
+<text x="490" y="694" fill="#ffffff" class="sm" text-anchor="end" style="font-weight:700">P1</text>
 </g>
-<text x="995.0" y="96" fill="#1f2328" class="hd" text-anchor="middle">SR</text>
-<text x="995.0" y="108" fill="#59636e" class="sm" text-anchor="middle">1</text>
+<text x="504" y="592" class="hd">SR</text>
+<text x="592" y="592" class="sm" fill="#4a4a4a" text-anchor="end">1</text>
 <g><title>SR-3 Supply Chain Controls and Processes
 Outcome: Satisfied
 Origination: system-specific
 Evidence: EVD-002
 POA&amp;M: none</title>
-<rect x="960" y="116" width="70" height="44" rx="4" fill="#0aac23"/>
-<text x="967" y="134" fill="#ffffff" class="id">SR-3</text>
-<text x="967" y="151" fill="#ffffff" class="sm">✓ SYS</text>
+<rect x="504.5" y="602.5" width="87" height="47" fill="#2b8a3e" stroke="#2b8a3e" stroke-width="1"/>
+<text x="510" y="622" fill="#ffffff" class="id">SR-3</text>
+<text x="510" y="641" fill="#ffffff" class="sm">SAT</text>
 </g>
-<rect x="24" y="516" width="16" height="16" rx="3" fill="#0aac23"/>
-<text x="46" y="528.5" fill="#1f2328" style="font-size:12.5px">✓ Satisfied (31)</text>
-<rect x="153" y="516" width="16" height="16" rx="3" fill="#fbb315"/>
-<text x="175" y="528.5" fill="#1f2328" style="font-size:12.5px">◐ Partially satisfied (9)</text>
-<rect x="352" y="516" width="16" height="16" rx="3" fill="#8b949e"/>
-<text x="374" y="528.5" fill="#1f2328" style="font-size:12.5px">○ To be executed (1)</text>
-<circle cx="524" cy="524" r="8" fill="#dc3c3d"/>
-<text x="524" y="527.5" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">n</text>
-<text x="538" y="528.5" fill="#1f2328" style="font-size:12.5px">POA&amp;M items citing the control</text>
-<text x="24" y="554" fill="#59636e" style="font-size:12px">Origination: SYS system-specific (26), SHR shared (14), INH inherited (1)</text>
-<text x="24" y="572" fill="#59636e" style="font-size:12px">Generated by tools/render_heatmap.py from data/controls.json and poam/POAM.csv. Self-assessment of a lab, not an ATO.</text>
+<line x1="24" y1="775" x2="688" y2="775" stroke="#000000" stroke-width="1"/>
+<rect x="24.5" y="788.5" width="26" height="16" fill="#2b8a3e" stroke="#2b8a3e"/>
+<text x="37" y="801" fill="#ffffff" class="lg" text-anchor="middle" style="font-size:11px">SAT</text>
+<text x="58" y="801" class="lg">Satisfied: 31</text>
+<rect x="24.5" y="813.5" width="26" height="16" fill="#cfe6d4" stroke="#2b8a3e"/>
+<text x="37" y="826" fill="#000000" class="lg" text-anchor="middle" style="font-size:11px">PART</text>
+<text x="58" y="826" class="lg">Partially satisfied: 9</text>
+<rect x="24.5" y="838.5" width="26" height="16" fill="#ffffff" stroke="#000000"/>
+<text x="37" y="851" fill="#000000" class="lg" text-anchor="middle" style="font-size:11px">TBE</text>
+<text x="58" y="851" class="lg">To be executed: 1</text>
+<text x="24" y="876" class="lg"><tspan style="font-weight:700">Pn</tspan>  number of POA&amp;M items citing the control (15 items cite 24 controls)</text>
+<text x="24" y="901" class="lg">Origination: SYS system-specific 26, SHR shared 14, INH inherited 1</text>
+<text x="24" y="929" class="sm" fill="#4a4a4a">Source: data/controls.json, poam/POAM.csv. Rendered by tools/render_heatmap.py.</text>
+<text x="24" y="948" class="sm" fill="#4a4a4a">Self-assessment of a lab system. No ATO.</text>
 </svg>

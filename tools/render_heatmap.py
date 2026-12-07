@@ -2,9 +2,9 @@
 """Render the control coverage heatmap (docs/demo/coverage-heatmap.svg).
 
 Reads data/controls.json and poam/POAM.csv. One column per control family,
-one tile per control. Tile colour is the assessment outcome, the second line
-is the status icon and origination, and the badge in the corner is the number
-of POA&M items that cite the control. Every value in the SVG comes from
+one tile per control. Tile fill is the assessment outcome (one accent colour at
+three tint levels, also written on the tile), the second line gives the outcome
+code, and Pn is the number of POA&M items that cite the control. Every value in the SVG comes from
 those two files; nothing is typed in by hand.
 
     python tools/render_heatmap.py           # write the SVG
@@ -25,23 +25,27 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "demo" / "coverage-heatmap.svg"
 
-# status palette: fill, text ink, icon, legend label
+# One accent, three tint levels. Status is also written as text on every tile.
+ACCENT = "#2b8a3e"
 OUTCOME = OrderedDict(
     [
-        ("Satisfied", ("#0aac23", "#ffffff", "✓")),
-        ("Partially satisfied", ("#fbb315", "#0b0b0b", "◐")),
-        ("To be executed", ("#8b949e", "#ffffff", "○")),
+        # outcome: (fill, ink, tile label, border)
+        ("Satisfied", (ACCENT, "#ffffff", "SAT", ACCENT)),
+        ("Partially satisfied", ("#cfe6d4", "#000000", "PART", ACCENT)),
+        ("To be executed", ("#ffffff", "#000000", "TBE", "#000000")),
     ]
 )
 ORIGIN = {"system-specific": "SYS", "shared": "SHR", "inherited": "INH"}
-CRITICAL = "#dc3c3d"
-INK = "#1f2328"
-MUTED = "#59636e"
-SURFACE = "#ffffff"
+INK = "#000000"
+MUTED = "#4a4a4a"
+RULE = "#000000"
+HAIR = "#d9d9d9"
+FONT = '"Arial Narrow","Roboto Condensed","Liberation Sans Narrow",Arial,sans-serif'
 
-TILE_W, TILE_H, GAP = 70, 44, 4
+TILE_W, TILE_H, GAP = 88, 48, 5
 COL_W = TILE_W + 8
-LEFT, TOP = 24, 110
+LEFT = 24
+BANDS = [["AC", "AU", "CA", "CM", "CP", "IA", "IR"], ["PL", "RA", "SA", "SC", "SI", "SR"]]
 
 
 def family(cid: str) -> str:
@@ -73,69 +77,82 @@ def render() -> str:
     fams: "OrderedDict[str, list[dict]]" = OrderedDict()
     for c in controls:
         fams.setdefault(family(c["id"]), []).append(c)
-    tallest = max(len(v) for v in fams.values())
-
-    width = LEFT * 2 + COL_W * len(fams) - 8
-    grid_h = tallest * (TILE_H + GAP)
-    legend_y = TOP + grid_h + 22
-    height = legend_y + 70
+    bands = [[f for f in band if f in fams] for band in BANDS]
+    missing = [f for f in fams if not any(f in band for band in bands)]
+    if missing:  # a new family lands in the second band rather than disappearing
+        bands[-1].extend(missing)
 
     outcomes = Counter(c["outcome"] for c in controls)
     origins = Counter(c["origination"] for c in controls)
     cited = sum(1 for c in controls if poam[c["id"]])
     lab_rows = sum(1 for c in controls if c["source"] == "lab-csv")
 
+    ncols = max(len(b) for b in bands)
+    width = LEFT * 2 + COL_W * ncols - (COL_W - TILE_W)
     o: list[str] = []
     a = o.append
-    title = "Control coverage: Azure IAM Zero Trust Lab SSP"
+    body: list[str] = []
+    y = 104
+    for band in bands:
+        tallest = max(len(fams[f]) for f in band)
+        band_top = y
+        body.append(f'<line x1="{LEFT}" y1="{y}" x2="{width - LEFT}" y2="{y}" stroke="{RULE}" stroke-width="1"/>')
+        for i, fam in enumerate(band):
+            items = fams[fam]
+            x = LEFT + i * COL_W
+            body.append(f'<text x="{x}" y="{y + 20}" class="hd">{fam}</text>')
+            body.append(f'<text x="{x + TILE_W}" y="{y + 20}" class="sm" fill="{MUTED}" text-anchor="end">{len(items)}</text>')
+            for j, c in enumerate(items):
+                ty = y + 30 + j * (TILE_H + GAP)
+                fill, ink, label, border = OUTCOME[c["outcome"]]
+                n = poam[c["id"]]
+                tip = (
+                    f'{c["id"]} {c["name"]}\nOutcome: {c["outcome"]}\nOrigination: {c["origination"]}\n'
+                    f'Evidence: {", ".join(c["evidence"])}\nPOA&M: {", ".join(poam_ids.get(c["id"], [])) or "none"}'
+                )
+                body.append(f"<g><title>{escape(tip)}</title>")
+                body.append(f'<rect x="{x + 0.5}" y="{ty + 0.5}" width="{TILE_W - 1}" height="{TILE_H - 1}" fill="{fill}" stroke="{border}" stroke-width="1"/>')
+                body.append(f'<text x="{x + 6}" y="{ty + 20}" fill="{ink}" class="id">{escape(c["id"])}</text>')
+                body.append(f'<text x="{x + 6}" y="{ty + 39}" fill="{ink}" class="sm">{label}</text>')
+                if n:
+                    body.append(f'<text x="{x + TILE_W - 6}" y="{ty + 39}" fill="{ink}" class="sm" text-anchor="end" style="font-weight:700">P{n}</text>')
+                body.append("</g>")
+        y = band_top + 30 + tallest * (TILE_H + GAP) + 14
+    for i in range(1, ncols):  # hairline column grid
+        gx = LEFT + i * COL_W - (COL_W - TILE_W) / 2
+        body.insert(0, f'<line x1="{gx}" y1="104" x2="{gx}" y2="{y}" stroke="{HAIR}" stroke-width="1"/>')
+    body.append(f'<line x1="{LEFT}" y1="{y}" x2="{width - LEFT}" y2="{y}" stroke="{RULE}" stroke-width="1"/>')
+
+    # legend: one entry per line so it stays readable when the image is scaled down
+    ly = y + 26
+    legend = []
+    for name, (fill, ink, label, border) in OUTCOME.items():
+        legend.append(f'<rect x="{LEFT + 0.5}" y="{ly - 12.5}" width="26" height="16" fill="{fill}" stroke="{border}"/>')
+        legend.append(f'<text x="{LEFT + 13}" y="{ly}" fill="{ink}" class="lg" text-anchor="middle" style="font-size:11px">{label}</text>')
+        legend.append(f'<text x="{LEFT + 34}" y="{ly}" class="lg">{name}: {outcomes[name]}</text>')
+        ly += 25
+    legend.append(f'<text x="{LEFT}" y="{ly}" class="lg"><tspan style="font-weight:700">Pn</tspan>  number of POA&amp;M items citing the control ({len(poam_rows)} items cite {cited} controls)</text>')
+    ly += 25
+    orig = ", ".join(f"{ORIGIN[k]} {k} {origins[k]}" for k in ORIGIN if origins[k])
+    legend.append(f'<text x="{LEFT}" y="{ly}" class="lg">Origination: {escape(orig)}</text>')
+    ly += 28
+    legend.append(f'<text x="{LEFT}" y="{ly}" class="sm" fill="{MUTED}">Source: data/controls.json, poam/POAM.csv. Rendered by tools/render_heatmap.py.</text>')
+    ly += 19
+    legend.append(f'<text x="{LEFT}" y="{ly}" class="sm" fill="{MUTED}">Self-assessment of a lab system. No ATO.</text>')
+    height = ly + 20
+
+    title = "Control coverage, Azure IAM Zero Trust Lab SSP"
     a(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{escape(title)}">')
     a(f"<title>{escape(title)}</title>")
-    a('<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}'
-      ' .id{font-size:12px;font-weight:600} .sm{font-size:10.5px} .hd{font-size:13px;font-weight:600}</style>')
-    a(f'<rect width="{width}" height="{height}" rx="8" fill="{SURFACE}" stroke="#d1d9e0"/>')
-    a(f'<text x="{LEFT}" y="34" fill="{INK}" style="font-size:18px;font-weight:600">{escape(title)}</text>')
-    summary = (
-        f'{len(controls)} controls ({lab_rows} from the lab mapping, {len(controls) - lab_rows} added by this package). '
-        + ", ".join(f"{outcomes[k]} {k}" for k in OUTCOME if outcomes[k])
-        + f". {len(poam_rows)} POA&amp;M items cite {cited} controls."
-    )
-    a(f'<text x="{LEFT}" y="58" fill="{MUTED}" style="font-size:13px">{summary}</text>')
-
-    for i, (fam, items) in enumerate(fams.items()):
-        x = LEFT + i * COL_W
-        a(f'<text x="{x + TILE_W / 2}" y="{TOP - 14}" fill="{INK}" class="hd" text-anchor="middle">{fam}</text>')
-        a(f'<text x="{x + TILE_W / 2}" y="{TOP - 2}" fill="{MUTED}" class="sm" text-anchor="middle">{len(items)}</text>')
-        for j, c in enumerate(items):
-            y = TOP + 6 + j * (TILE_H + GAP)
-            fill, ink, icon = OUTCOME[c["outcome"]]
-            tip = (
-                f'{c["id"]} {c["name"]}\nOutcome: {c["outcome"]}\nOrigination: {c["origination"]}\n'
-                f'Evidence: {", ".join(c["evidence"])}\nPOA&M: {", ".join(poam_ids.get(c["id"], [])) or "none"}'
-            )
-            a(f"<g><title>{escape(tip)}</title>")
-            a(f'<rect x="{x}" y="{y}" width="{TILE_W}" height="{TILE_H}" rx="4" fill="{fill}"/>')
-            a(f'<text x="{x + 7}" y="{y + 18}" fill="{ink}" class="id">{escape(c["id"])}</text>')
-            a(f'<text x="{x + 7}" y="{y + 35}" fill="{ink}" class="sm">{icon} {ORIGIN[c["origination"]]}</text>')
-            n = poam[c["id"]]
-            if n:
-                cx, cy = x + TILE_W - 11, y + 30
-                a(f'<circle cx="{cx}" cy="{cy}" r="8" fill="{CRITICAL}" stroke="{SURFACE}" stroke-width="2"/>')
-                a(f'<text x="{cx}" y="{cy + 3.5}" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">{n}</text>')
-            a("</g>")
-
-    # legend
-    lx = LEFT
-    for name, (fill, ink, icon) in OUTCOME.items():
-        a(f'<rect x="{lx}" y="{legend_y}" width="16" height="16" rx="3" fill="{fill}"/>')
-        a(f'<text x="{lx + 22}" y="{legend_y + 12.5}" fill="{INK}" style="font-size:12.5px">{icon} {name} ({outcomes[name]})</text>')
-        lx += 44 + len(name) * 7 + 22
-    a(f'<circle cx="{lx + 8}" cy="{legend_y + 8}" r="8" fill="{CRITICAL}"/>')
-    a(f'<text x="{lx + 8}" y="{legend_y + 11.5}" fill="#ffffff" class="sm" text-anchor="middle" style="font-weight:600">n</text>')
-    a(f'<text x="{lx + 22}" y="{legend_y + 12.5}" fill="{INK}" style="font-size:12.5px">POA&amp;M items citing the control</text>')
-    orig = ", ".join(f"{ORIGIN[k]} {k} ({origins[k]})" for k in ORIGIN if origins[k])
-    a(f'<text x="{LEFT}" y="{legend_y + 38}" fill="{MUTED}" style="font-size:12px">Origination: {escape(orig)}</text>')
-    a(f'<text x="{LEFT}" y="{legend_y + 56}" fill="{MUTED}" style="font-size:12px">'
-      f"Generated by tools/render_heatmap.py from data/controls.json and poam/POAM.csv. Self-assessment of a lab, not an ATO.</text>")
+    a(f"<style>text{{font-family:{FONT};font-stretch:condensed;fill:{INK}}}"
+      " .id{font-size:17px;font-weight:700} .sm{font-size:14px} .hd{font-size:17px;font-weight:700}"
+      " .lg{font-size:17px} .t{font-size:26px;font-weight:700}</style>")
+    a(f'<rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" fill="#ffffff" stroke="{RULE}" stroke-width="1"/>')
+    a(f'<text x="{LEFT}" y="38" class="t">{escape(title)}</text>')
+    a(f'<text x="{LEFT}" y="66" class="lg">{len(controls)} controls: {lab_rows} from the lab mapping, '
+      f'{len(controls) - lab_rows} added by this package. NIST SP 800-53 Rev 5.</text>')
+    a(f'<text x="{LEFT}" y="88" class="lg" fill="{MUTED}">Tiles grouped by family. Fill = assessment outcome.</text>')
+    o += body + legend
     a("</svg>")
     return "\n".join(o) + "\n"
 
