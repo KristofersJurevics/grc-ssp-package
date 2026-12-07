@@ -1,0 +1,406 @@
+{
+  "_comment": "Single source of truth for the SSP control catalog. tools/build_oscal.py renders oscal/ssp.json from this file; tools/render_docs.py renders the generated sections of ssp/SSP.md and assessment/SAP-and-SAR.md. Rows with source=lab-csv are derived from data/lab-control-mapping.csv (copied from the lab repo at the commit below). Rows with source=package are governance controls implemented by documents in this package.",
+  "lab": {
+    "name": "azure-iam-zero-trust-lab",
+    "repo": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab",
+    "commit": "4228b2e024690c520c5f317aac56666e8805a142",
+    "evidence_dir": "evidence/2026-10-28"
+  },
+  "document": {
+    "title": "System Security Plan: Azure IAM Zero Trust Lab (AIZT-LAB-01)",
+    "version": "1.0.0",
+    "last_modified": "2026-12-07T00:00:00Z",
+    "oscal_version": "1.1.2",
+    "import_profile": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json",
+    "organization": "Lab security engineering (portfolio system, no legal entity)"
+  },
+  "system": {
+    "id": "AIZT-LAB-01",
+    "name": "Azure IAM Zero Trust Lab",
+    "short_name": "AIZTL",
+    "description": "A hybrid lab workload that retrieves one application secret from Azure Key Vault without any stored credential. The workload runs on an on-premises Ubuntu 24.04 server (zt-app-01, VirtualBox) that authenticates to Azure through its Azure Arc system-assigned managed identity. The Azure side (resource group rg-sc500-iam-zt-lab, region eastus) holds a user-assigned managed identity, an RBAC-mode Key Vault with two secrets (one in use, one decoy), a Log Analytics workspace, activity-log alerts and audit-only Azure Policy assignments. Infrastructure is defined in Bicep and deployed either by the System Administrator or by a GitHub Actions workflow that signs in with OpenID Connect federation and holds no stored secret. All data is synthetic.",
+    "status": "other",
+    "status_remarks": "Lab system. Deployed and verified on 2026-10-28. Not authorized; no Authorizing Official has issued an ATO.",
+    "categorization": {
+      "confidentiality": "moderate",
+      "integrity": "moderate",
+      "availability": "low",
+      "overall": "moderate"
+    },
+    "information_types": [
+      {
+        "key": "it-credentials",
+        "title": "Information Security",
+        "sp800_60_id": "C.3.5.5",
+        "description": "Authentication material and access-control configuration: the application secret app-db-password (a generated value standing in for a database password), the decoy secret, managed identity and federated credential configuration, and RBAC role assignments.",
+        "c": ["low", "moderate", "The provisional value is Low. Raised to Moderate because the secret is an authenticator for a downstream data store: disclosure would let an attacker act as the application against that store (SP 800-60 Vol. 1 special factor for authentication information)."],
+        "i": ["moderate", "moderate", "Provisional value accepted. Unauthorized change to role assignments or the secret would grant access or break the workload."],
+        "a": ["low", "low", "Provisional value accepted. Loss of the secret store stops one lab application; no mission depends on it."]
+      },
+      {
+        "key": "it-monitoring",
+        "title": "System and Network Monitoring",
+        "sp800_60_id": "C.3.5.8",
+        "description": "Key Vault AuditEvent records, the subscription Activity Log export, activity-log alert notifications, auditd records on zt-app-01 and KQL hunt results.",
+        "c": ["moderate", "moderate", "Provisional value accepted. Logs contain caller object IDs and source IP addresses."],
+        "i": ["moderate", "moderate", "Provisional value accepted. Tampering with audit records would hide misuse of the secret (threat T07)."],
+        "a": ["low", "low", "Provisional value accepted. A short logging outage degrades detection but does not stop the workload; the platform keeps the Activity Log for 90 days independently."]
+      },
+      {
+        "key": "it-config",
+        "title": "Lifecycle/Change Management",
+        "sp800_60_id": "C.3.5.2",
+        "description": "Bicep templates, deployment scripts, CI and deploy workflow definitions and their run logs. The source repository is public by design.",
+        "c": ["low", "low", "Provisional value accepted. The repository is public and contains no secret values (Gitleaks and hygiene tests enforce this)."],
+        "i": ["moderate", "moderate", "Provisional value accepted. A malicious template or workflow change could widen access (threats T10, T14)."],
+        "a": ["low", "low", "Provisional value accepted."]
+      }
+    ]
+  },
+  "roles": [
+    {"id": "system-owner", "title": "System Owner", "description": "Accountable for the system, its risk acceptances and this SSP."},
+    {"id": "authorizing-official", "title": "Authorizing Official", "description": "Not appointed. The lab is not authorized; the role is listed so the document structure is complete."},
+    {"id": "isso", "title": "Information System Security Officer (ISSO)", "description": "Maintains the SSP, POA&M and risk register; reviews audit records and alert notifications."},
+    {"id": "system-administrator", "title": "System Administrator", "description": "Deploys infrastructure, seeds and rotates secrets (Key Vault Secrets Officer on one vault), administers zt-app-01."},
+    {"id": "change-approver", "title": "Change Approver", "description": "Required reviewer on the GitHub environment lab; approves each pipeline deployment."},
+    {"id": "incident-response-lead", "title": "Incident Response Lead", "description": "Runs the incident response plan and its Key Vault playbook."}
+  ],
+  "role_note": "In this lab one individual holds every role. Separation of duties between people is therefore not achieved; separation between identities (workload, administrator, pipeline) is.",
+  "users": [
+    {"key": "u-admin", "title": "Lab administrator (Entra ID user)", "type": "internal", "privilege": "privileged", "roles": ["system-administrator", "system-owner", "isso"], "functions": ["Subscription Owner (RISK-05)", "Key Vault Secrets Officer on sc500kv<suffix>", "SSH (key-only) and sudo on zt-app-01"]},
+    {"key": "u-pipeline", "title": "GitHub OIDC service principal (gh-oidc-azure-iam-zero-trust-lab)", "type": "internal", "privilege": "privileged", "roles": ["system-administrator"], "functions": ["Contributor on rg-sc500-iam-zt-lab", "Role Based Access Control Administrator on rg-sc500-iam-zt-lab, ABAC-limited to granting Key Vault Secrets User"]},
+    {"key": "u-arc", "title": "zt-app-01 Azure Arc system-assigned identity", "type": "internal", "privilege": "non-privileged", "roles": [], "functions": ["Key Vault Secrets User on secret app-db-password only"]},
+    {"key": "u-mi", "title": "User-assigned managed identity sc500-mi-<suffix>", "type": "internal", "privilege": "non-privileged", "roles": [], "functions": ["Key Vault Secrets User on secret app-db-password only (used by the optional Azure probe VM)"]},
+    {"key": "u-ztapp", "title": "ztapp local service account on zt-app-01", "type": "internal", "privilege": "non-privileged", "roles": [], "functions": ["Runs zt-app; only non-root member of group himds"]},
+    {"key": "u-intern", "title": "intern local test account on zt-app-01", "type": "internal", "privilege": "non-privileged", "roles": [], "functions": ["No sudo; exists to run insider attack scenarios A01, A02, A07"]}
+  ],
+  "components": [
+    {"key": "this-system", "type": "this-system", "title": "Azure IAM Zero Trust Lab", "description": "The system as a whole.", "state": "operational"},
+    {"key": "arc-server", "type": "software", "title": "zt-app-01 on-premises server (Ubuntu 24.04, Azure Arc agent in monitor mode)", "description": "VirtualBox VM on the administrator workstation, host-only address 192.168.56.10, hardened by cloud-init (ufw, key-only sshd, fail2ban, auditd, unattended-upgrades). Arc agent config.mode = monitor.", "state": "operational"},
+    {"key": "app", "type": "software", "title": "zt-app service", "description": "Stdlib Python service (app/zt_app.py) running as user ztapp under a sandboxed systemd unit (app/zt-app.service). Reads app-db-password through the Arc identity and exposes /secret-check on TCP 8080, returning only length and a SHA-256 prefix.", "state": "operational"},
+    {"key": "mi", "type": "service", "title": "User-assigned managed identity sc500-mi-<suffix>", "description": "Workload identity for the optional Azure probe VM. Lifecycle owned by infra/main.bicep.", "state": "operational"},
+    {"key": "kv", "type": "service", "title": "Azure Key Vault sc500kv<suffix>", "description": "Standard SKU, RBAC permission model, soft delete 7 days, purge protection, firewall defaultAction Deny, bypass None, IP rule for the administrator egress address. Secrets app-db-password and unrelated-team-secret (decoy), both expiring 90 days after deployment.", "state": "operational"},
+    {"key": "law", "type": "service", "title": "Log Analytics workspace sc500-law-<suffix> and diagnostic setting kv-audit-to-law", "description": "PerGB2018, 30-day retention, 0.15 GB/day ingestion cap. Receives Key Vault AuditEvent and the subscription Activity Log.", "state": "operational"},
+    {"key": "actlog", "type": "service", "title": "Subscription diagnostic setting sc500-activity-to-law", "description": "infra/activity-log.bicep. Exports Administrative, Security, Policy and Alert Activity Log categories to the workspace.", "state": "operational"},
+    {"key": "alerts", "type": "service", "title": "Activity-log alerts sc500-alert-* and action group sc500-ag-<suffix>", "description": "Five alerts on roleAssignments write/delete, vaults write/delete and diagnosticSettings delete, scoped to the resource group, email to the security operations mailbox.", "state": "operational"},
+    {"key": "policy", "type": "service", "title": "Azure Policy assignments zt-* and Defender for Cloud foundational CSPM", "description": "Ten built-in audit-effect policies assigned at resource-group scope by scripts/03-policy.sh, plus the default Microsoft cloud security benchmark assignment.", "state": "operational"},
+    {"key": "pipeline-deploy", "type": "service", "title": "GitHub Actions deploy-lab workflow with OIDC federation", "description": ".github/workflows/deploy.yml. workflow_dispatch only, environment lab with a required reviewer, azure/login with OIDC, what-if before deploy. Entra app gh-oidc-azure-iam-zero-trust-lab with federated credential github-lab-environment, zero client secrets.", "state": "operational"},
+    {"key": "pipeline-ci", "type": "software", "title": "GitHub Actions CI workflow and Dependabot", "description": ".github/workflows/ci.yml: Bicep build and lint, pytest (43 tests), Checkov, Gitleaks, permissions contents: read. .github/dependabot.yml: weekly updates for actions and pip.", "state": "operational"},
+    {"key": "iac", "type": "software", "title": "Bicep baseline and operations scripts", "description": "infra/main.bicep, infra/activity-log.bicep, bicepconfig.json and scripts/00-05, 99.", "state": "operational"},
+    {"key": "probe-vm", "type": "software", "title": "Optional Azure probe VM, VNet and NSG (deployWorkload=true)", "description": "sc500-vm-<suffix> (B1s, Ubuntu 22.04, Trusted Launch, no public IP), sc500-vnet-<suffix> 10.20.0.0/24 with snet-workload /27 and a Microsoft.KeyVault service endpoint, sc500-nsg-<suffix> with deny-all inbound and deny-Internet egress. Defined in IaC; not deployed in the 2026-10-28 baseline.", "state": "other", "remarks": "Planned. Defined in infra/main.bicep behind deployWorkload; not deployed when evidence was captured."},
+    {"key": "entra", "type": "service", "title": "Microsoft Entra ID (security defaults)", "description": "External identity provider. Issues tokens to the administrator, the pipeline and the managed identities. MFA enforced by security defaults.", "state": "operational", "inherited": true},
+    {"key": "azure-platform", "type": "service", "title": "Microsoft Azure platform (ARM, Key Vault service, Azure Monitor, Azure Arc service)", "description": "Provider-operated services. Supplies RBAC enforcement, TLS endpoints, encryption at rest, Activity Log, physical and environmental protection of Azure data centers.", "state": "operational", "inherited": true},
+    {"key": "github-platform", "type": "service", "title": "GitHub (repository hosting, hosted runners, OIDC token issuer)", "description": "Provider-operated. Hosts the public repository, runs workflows on GitHub-hosted runners and issues OIDC tokens.", "state": "operational", "inherited": true},
+    {"key": "policies", "type": "policy", "title": "Access Control, Audit and Accountability, Configuration Management policies", "description": "policies/ in this package.", "state": "operational"},
+    {"key": "plans", "type": "plan", "title": "SSP, POA&M, incident response plan, contingency plan", "description": "ssp/, poam/, plans/ in this package.", "state": "operational"}
+  ],
+  "evidence": {
+    "EVD-001": {"title": "Bicep build and lint output", "paths": ["evidence/2026-10-28/EVD-001-bicep-build.txt"]},
+    "EVD-002": {"title": "pytest run, 43 passed", "paths": ["evidence/2026-10-28/EVD-002-pytest.txt"]},
+    "EVD-003": {"title": "Checkov and secret scan output", "paths": ["evidence/2026-10-28/EVD-003-iac-and-secret-scan.txt"]},
+    "EVD-004": {"title": "Workload and administrator role assignments", "paths": ["evidence/2026-10-28/EVD-004-workload-role-assignments.json", "evidence/2026-10-28/EVD-004b-admin-vault-roles.json"]},
+    "EVD-005": {"title": "Key Vault configuration export", "paths": ["evidence/2026-10-28/EVD-005-keyvault-config.json"]},
+    "EVD-006": {"title": "Diagnostic settings: Key Vault AuditEvent and Activity Log export", "paths": ["evidence/2026-10-28/EVD-006-keyvault-diagnostic-settings.json", "evidence/2026-10-28/EVD-006b-activity-log-export.json"]},
+    "EVD-007": {"title": "02-verify.sh run (C1-C5, 19/19 PASS) and data-plane probes run on zt-app-01", "paths": ["evidence/2026-10-28/EVD-007-verify-run.txt", "evidence/2026-10-28/EVD-013b-arc-server-probes.txt"]},
+    "EVD-008": {"title": "Azure Policy compliance states", "paths": ["evidence/2026-10-28/EVD-008-policy-states.txt", "evidence/2026-10-28/EVD-008b-policy-noncompliant.json"]},
+    "EVD-009": {"title": "KQL hunt results", "paths": ["evidence/2026-10-28/EVD-009-kql-kv-secret-reads-by-identity.json", "evidence/2026-10-28/EVD-009-kql-kv-denied-access.json", "evidence/2026-10-28/EVD-009-kql-kv-access-from-unexpected-network.json", "evidence/2026-10-28/EVD-009-kql-rbac-changes.json", "evidence/2026-10-28/EVD-009-kql-logging-and-vault-tampering.json", "evidence/2026-10-28/EVD-009-kql-policy-noncompliance.json"]},
+    "EVD-010": {"title": "OIDC federated credential, pipeline role assignments, empty client-secret list, deploy run", "paths": ["evidence/2026-10-28/EVD-010-federated-credential.json", "evidence/2026-10-28/EVD-010b-ci-role-assignments.json", "evidence/2026-10-28/EVD-010c-ci-client-secrets-should-be-empty.json", "evidence/2026-10-28/EVD-010d-pipeline-deploy-run.txt"]},
+    "EVD-011": {"title": "MFA enforcement recorded by behaviour (AADSTS50076 on sign-in); no configuration screenshot captured", "paths": ["evidence/README.md"]},
+    "EVD-012": {"title": "Defender for Cloud recommendations for the resource group", "paths": ["evidence/2026-10-28/EVD-012-defender-recommendations.txt"]},
+    "EVD-013": {"title": "Hybrid attack scenario transcripts A01-A08 (nine runs kept, including failing runs)", "paths": ["evidence/2026-10-28/EVD-013-attacks-20261028T144241.txt", "evidence/2026-10-28/EVD-013b-arc-server-probes.txt", "evidence/2026-10-28/SHA256SUMS.txt"]},
+    "PKG-POL": {"title": "Policies in this package", "local": true, "paths": ["policies/access-control-policy.md", "policies/audit-and-accountability-policy.md", "policies/configuration-management-policy.md"]},
+    "PKG-SSP": {"title": "This SSP and its OSCAL rendering", "local": true, "paths": ["ssp/SSP.md", "oscal/ssp.json"]},
+    "PKG-POAM": {"title": "POA&M", "local": true, "paths": ["poam/POAM.csv", "poam/POAM.md"]},
+    "PKG-IRP": {"title": "Incident response plan", "local": true, "paths": ["plans/incident-response-plan.md"]},
+    "PKG-CP": {"title": "Contingency plan", "local": true, "paths": ["plans/contingency-plan.md"]}
+  },
+  "controls": [
+    {
+      "id": "AC-1", "name": "Policy and Procedures", "source": "package", "status": "partial", "origination": "system-specific", "role": "system-owner",
+      "statement": "The Access Control policy (policies/access-control-policy.md) states purpose, scope, roles and requirements mapped to AC and IA controls. Procedures are the lab scripts that apply and verify the policy: scripts/01-deploy.sh, scripts/02-verify.sh, scripts/05-oidc-github.sh. The policy is reviewed annually and after any change to infra/ or .github/workflows/. Partial: the policy has not been approved by an Authorizing Official and there is no workforce to disseminate it to.",
+      "by_component": {"policies": "Access Control policy, version 1.0."},
+      "validation": "Examine policy and procedure scripts", "evidence": ["PKG-POL"], "threats": [],
+      "method": ["Examine"], "outcome": "Partially satisfied", "result": "Policy exists and maps to implemented controls. No approval record."
+    },
+    {
+      "id": "AC-2", "name": "Account Management", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "system-specific", "role": "system-administrator",
+      "statement": "Accounts are defined as code. The workload has one dedicated identity per execution context: user-assigned managed identity sc500-mi-<suffix> (Azure) and the Azure Arc system-assigned identity of zt-app-01 (on-premises). Both are created by deployment (infra/main.bicep, local-lab/arc-onboard.sh) and removed by scripts/99-teardown.sh. Account types in use are listed in the Users table (section 9). The pipeline identity is created by scripts/05-oidc-github.sh with a single federated credential and no client secret.",
+      "by_component": {"mi": "Identity resource and its single role assignment are declared in infra/main.bicep; deleted with the resource group.", "arc-server": "Arc identity is created at onboarding and bound to the machine resource zt-app-01.", "iac": "02-verify.sh C1 counts role assignments for the workload identity and fails if the count is not 1."},
+      "validation": "02-verify.sh C1; test_workload_uses_user_assigned_managed_identity", "evidence": ["EVD-004"], "threats": ["T03"],
+      "method": ["Examine", "Test"], "outcome": "Satisfied", "result": "C1 PASS: 1 assignment. Test passed in EVD-002."
+    },
+    {
+      "id": "AC-3", "name": "Access Enforcement", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "shared", "role": "system-administrator",
+      "statement": "Key Vault sc500kv<suffix> uses the Azure RBAC permission model only (enableRbacAuthorization: true, zero access policies). Every data-plane call is authorized by Azure RBAC against the caller's token; the system configures the role assignments, the platform enforces them. Enforcement was observed from the workload: read of app-db-password returned 200, read of unrelated-team-secret returned 403 ForbiddenByRbac.",
+      "by_component": {"kv": "enableRbacAuthorization true; accessPolicies empty (02-verify.sh C3).", "azure-platform": "Key Vault service evaluates RBAC on every request (inherited enforcement)."},
+      "validation": "02-verify.sh C3; probes read_app_secret=200 read_decoy_secret=403", "evidence": ["EVD-005", "EVD-007"], "threats": ["T03", "T05"],
+      "method": ["Examine", "Test"], "outcome": "Satisfied", "result": "C3 PASS. Probes on zt-app-01: read_app_secret 200, read_decoy_secret 403 ForbiddenByRbac."
+    },
+    {
+      "id": "AC-6", "name": "Least Privilege", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "system-specific", "role": "system-administrator",
+      "statement": "Workload identities hold exactly one role, Key Vault Secrets User, scoped to the single secret resource .../vaults/sc500kv<suffix>/secrets/app-db-password (role assignments workloadSecretReader and arcSecretReader in infra/main.bicep). They hold no vault-, resource-group- or subscription-level role. On zt-app-01 only the service account ztapp, besides root, belongs to group himds and can obtain the Arc token.",
+      "by_component": {"mi": "Single assignment, scope = one secret.", "arc-server": "Arc identity has the same single secret-scoped assignment; token challenge file readable by root and himds only.", "app": "Runs as ztapp with no shell and an empty capability set."},
+      "validation": "02-verify.sh C1-C2; test_workload_role_is_scoped_to_a_single_secret", "evidence": ["EVD-004", "EVD-007"], "threats": ["T03", "T04", "T16"],
+      "method": ["Examine", "Test"], "outcome": "Satisfied", "result": "C1 and C2 PASS. Attack A01 (insider asks for Arc token) denied; A04 (root) reached one secret only."
+    },
+    {
+      "id": "AC-6(1)", "name": "Authorize Access to Security Functions", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "system-specific", "role": "system-owner",
+      "statement": "Access to security functions is limited per identity. The System Administrator's daily data-plane role is Key Vault Secrets Officer on vault sc500kv<suffix> only (adminSecretsOfficer). The pipeline service principal holds Contributor and Role Based Access Control Administrator on rg-sc500-iam-zt-lab; the RBAC Administrator assignment carries an ABAC condition that allows roleAssignments write and delete only for role definition 4633458b-17de-408a-b874-0445c86b69e6 (Key Vault Secrets User). The administrator also holds subscription Owner, which is tracked as RISK-05.",
+      "by_component": {"pipeline-deploy": "ABAC condition recorded in EVD-010b.", "kv": "Secrets Officer assignment scoped to the vault (EVD-004b)."},
+      "validation": "test_admin_role_is_vault_scoped_and_optional; 05-oidc-github.sh", "evidence": ["EVD-004", "EVD-010"], "threats": ["T04", "T15"],
+      "method": ["Examine", "Test"], "outcome": "Satisfied", "result": "Role exports match design. Standing Owner for the administrator remains open in POA&M (POAM-005)."
+    },
+    {
+      "id": "AC-6(9)", "name": "Log Use of Privileged Functions", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "shared", "role": "isso",
+      "statement": "Privileged control-plane operations are recorded in the Azure Activity Log (platform) and exported to sc500-law-<suffix> by diagnostic setting sc500-activity-to-law. Activity-log alerts notify on Microsoft.Authorization/roleAssignments/write and /delete. queries/rbac-changes.kql lists role assignment changes with caller, IP and scope.",
+      "by_component": {"actlog": "Administrative, Security, Policy, Alert categories exported.", "alerts": "Alerts on role assignment write and delete.", "azure-platform": "Activity Log generation is inherited."},
+      "validation": "rbac-changes.kql; test_tamper_alerts_cover_escalation_destruction_and_blinding", "evidence": ["EVD-006", "EVD-009"], "threats": ["T04", "T07"],
+      "method": ["Examine", "Test"], "outcome": "Satisfied", "result": "Activity Log export present (EVD-006b); rbac-changes.kql returned results (EVD-009)."
+    },
+    {
+      "id": "AC-6(10)", "name": "Prohibit Non-privileged Users from Executing Privileged Functions", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "system-specific", "role": "system-administrator",
+      "statement": "Non-privileged workload identities cannot list, write or delete secrets, read the resource group, create role assignments or read the directory, because they hold no role granting those actions. This was tested from zt-app-01 with the Arc identity token: list_secrets, write_secret, delete_secret 403; arm_read_rg and arm_escalate_owner 403 AuthorizationFailed; graph_list_users 403; arm_list_rgs 200 with zero items (ARM filters list results).",
+      "by_component": {"arc-server": "Probes run with scripts/vm/probe.sh (EVD-013b).", "probe-vm": "Same probes via 02-verify.sh C8 are planned once the Azure VM is deployed."},
+      "validation": "probes list_secrets write_secret delete_secret arm_list_rgs graph_list_users all denied", "evidence": ["EVD-007"], "threats": ["T03", "T06"],
+      "method": ["Test"], "outcome": "Satisfied", "result": "All forbidden probes denied on zt-app-01. Azure VM path (C8) not executed; see POAM-011."
+    },
+    {
+      "id": "AC-7", "name": "Unsuccessful Logon Attempts", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "system-specific", "role": "system-administrator",
+      "statement": "On zt-app-01, fail2ban bans a source address after 3 failed SSH attempts (lab ban time 2 minutes) and sshd offers no password authentication (key-only, MaxAuthTries 3). Configured by local-lab/cloud-init/user-data.yaml. Azure sign-in lockout for the administrator is provided by Entra ID smart lockout (inherited).",
+      "by_component": {"arc-server": "fail2ban sshd jail; sshd_config.d/10-zt-hardening.conf.", "entra": "Smart lockout (inherited, not separately tested)."},
+      "validation": "attacks/run-attacks.sh a06", "evidence": ["EVD-013"], "threats": ["T11"],
+      "method": ["Test"], "outcome": "Satisfied", "result": "A06: password not offered, unknown keys refused, source banned."
+    },
+    {
+      "id": "AU-1", "name": "Policy and Procedures", "source": "package", "status": "partial", "origination": "system-specific", "role": "system-owner",
+      "statement": "The Audit and Accountability policy (policies/audit-and-accountability-policy.md) defines event types, retention, review cadence and protection of audit records. Procedures are queries/*.kql and scripts/04-evidence.sh. Partial for the same reason as AC-1: no formal approval.",
+      "by_component": {"policies": "Audit and Accountability policy, version 1.0."},
+      "validation": "Examine policy", "evidence": ["PKG-POL"], "threats": [],
+      "method": ["Examine"], "outcome": "Partially satisfied", "result": "Policy exists; no approval record."
+    },
+    {
+      "id": "AU-2", "name": "Event Logging", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "system-specific", "role": "isso",
+      "statement": "Logged event types: Key Vault AuditEvent (every data-plane operation with caller object ID, app ID, IP and result) via diagnostic setting kv-audit-to-law; Activity Log categories Administrative, Security, Policy and Alert; on zt-app-01, auditd rules for identity files, sudoers changes and denied access to the Arc token directory (key access_denied). Event types were selected from the threat model: secret reads (T08), denials (T03), privilege changes (T04), logging changes (T07).",
+      "by_component": {"law": "kv-audit-to-law enables category AuditEvent.", "arc-server": "auditd rules from cloud-init."},
+      "validation": "02-verify.sh C5; test_key_vault_audit_logs_go_to_log_analytics", "evidence": ["EVD-006"], "threats": ["T08"],
+      "method": ["Examine", "Test"], "outcome": "Satisfied", "result": "C5 PASS: AuditEvent and Activity Log exported."
+    },
+    {
+      "id": "AU-6", "name": "Audit Record Review and Analysis", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "system-specific", "role": "isso",
+      "statement": "The ISSO reviews audit records with six KQL queries in queries/: kv-secret-reads-by-identity.kql, kv-denied-access.kql, kv-access-from-unexpected-network.kql, rbac-changes.kql, logging-and-vault-tampering.kql, policy-noncompliance.kql. scripts/04-evidence.sh runs all six against the workspace and stores redacted results. Review cadence is set in the Audit and Accountability policy.",
+      "by_component": {"law": "Queries run against sc500-law-<suffix>.", "iac": "04-evidence.sh executes queries/*.kql."},
+      "validation": "04-evidence.sh runs queries/*.kql", "evidence": ["EVD-009"], "threats": ["T02", "T08"],
+      "method": ["Examine", "Test"], "outcome": "Satisfied", "result": "EVD-009: reads, 10 denials and new-IP hunt populated. Known limit: replay from the same NAT address is indistinguishable (RISK-08)."
+    },
+    {
+      "id": "AU-9", "name": "Protection of Audit Information", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "shared", "role": "isso",
+      "statement": "Audit records are stored in workspace sc500-law-<suffix>, on which neither workload identity holds any role. Deletion of diagnostic settings raises an activity-log alert (Microsoft.Insights/diagnosticSettings/delete), and logging-and-vault-tampering.kql lists diagnostic-setting and vault write/delete operations. The platform retains the Activity Log for 90 days independent of the export (inherited).",
+      "by_component": {"law": "No workload role on the workspace.", "alerts": "Alert on diagnosticSettings/delete.", "azure-platform": "Activity Log retention and storage integrity."},
+      "validation": "logging-and-vault-tampering.kql", "evidence": ["EVD-006", "EVD-009"], "threats": ["T07"],
+      "method": ["Examine", "Test"], "outcome": "Satisfied", "result": "Query ran (EVD-009). Alert firing on a real deletion has not been exercised; included in the IR tabletop (POAM-010)."
+    },
+    {
+      "id": "AU-11", "name": "Audit Record Retention", "source": "package", "status": "implemented", "origination": "shared", "role": "isso",
+      "statement": "Workspace sc500-law-<suffix> retains records for 30 days (retentionInDays: 30 in infra/main.bicep). The Azure Activity Log is retained by the platform for 90 days. Evidence extracts are kept indefinitely in the lab repository under evidence/<date>/ with SHA-256 hashes. Not listed in the lab control-mapping.csv; added here because the setting exists in the Bicep baseline.",
+      "by_component": {"law": "retentionInDays 30.", "azure-platform": "Activity Log 90-day retention (inherited)."},
+      "validation": "Examine infra/main.bicep and workspace properties", "evidence": ["EVD-001"], "threats": [],
+      "method": ["Examine"], "outcome": "Satisfied", "result": "Setting present in the template that built EVD-001. Workspace export not captured as separate evidence."
+    },
+    {
+      "id": "AU-12", "name": "Audit Record Generation", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "shared", "role": "system-administrator",
+      "statement": "Audit generation is deployed as code: diagnostic setting kv-audit-to-law on the vault (infra/main.bicep) and sc500-activity-to-law on the subscription (infra/activity-log.bicep). On zt-app-01, auditd generates records for denied access to Arc key files and sudoers changes (cloud-init). Record generation by Key Vault and ARM is performed by the platform.",
+      "by_component": {"law": "Vault diagnostic setting.", "actlog": "Subscription diagnostic setting.", "arc-server": "auditd."},
+      "validation": "02-verify.sh C5; attacks a07", "evidence": ["EVD-006", "EVD-013"], "threats": ["T08", "T16"],
+      "method": ["Examine", "Test"], "outcome": "Satisfied", "result": "C5 PASS; A07 produced 6 access_denied audit records (after finding F-007 was fixed)."
+    },
+    {
+      "id": "CA-5", "name": "Plan of Action and Milestones", "source": "package", "status": "implemented", "origination": "system-specific", "role": "isso",
+      "statement": "poam/POAM.csv tracks each weakness from the threat model residual risk register and from the assessment in assessment/SAP-and-SAR.md, with control, risk rating, milestones, scheduled completion and status. The ISSO updates it monthly and whenever an assessment or finding changes a row.",
+      "by_component": {"plans": "POA&M v1.0."},
+      "validation": "Examine POA&M; CI consistency check", "evidence": ["PKG-POAM"], "threats": [],
+      "method": ["Examine"], "outcome": "Satisfied", "result": "POA&M present; every control ID in it resolves to this SSP (tools/check_consistency.py)."
+    },
+    {
+      "id": "CA-7", "name": "Continuous Monitoring", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "shared", "role": "isso",
+      "statement": "Configuration is monitored continuously by ten audit-effect Azure Policy assignments (zt-*) and the default Microsoft cloud security benchmark assignment from Defender for Cloud. Code is checked on every push by .github/workflows/ci.yml. The policy engine and Defender CSPM are provider services (inherited); the assignments and their review are system-specific. Continuous evidence for these controls is produced by the sibling project control-evidence-engine.",
+      "by_component": {"policy": "zt-* assignments and MCSB.", "pipeline-ci": "CI on push and pull request."},
+      "validation": "03-policy.sh report; GitHub Actions ci.yml", "evidence": ["EVD-008", "EVD-003"], "threats": ["T14"],
+      "method": ["Examine"], "outcome": "Satisfied", "result": "7 Key Vault policies compliant; 2 expected non-compliant (RISK-01, RISK-09)."
+    },
+    {
+      "id": "CM-1", "name": "Policy and Procedures", "source": "package", "status": "partial", "origination": "system-specific", "role": "system-owner",
+      "statement": "The Configuration Management policy (policies/configuration-management-policy.md) defines the baseline, change control, settings monitoring and least functionality requirements. Procedures are scripts/01-deploy.sh (what-if then deploy), the deploy-lab workflow and scripts/03-policy.sh. Partial: no formal approval.",
+      "by_component": {"policies": "Configuration Management policy, version 1.0."},
+      "validation": "Examine policy", "evidence": ["PKG-POL"], "threats": [],
+      "method": ["Examine"], "outcome": "Partially satisfied", "result": "Policy exists; no approval record."
+    },
+    {
+      "id": "CM-2", "name": "Baseline Configuration", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "system-specific", "role": "system-administrator",
+      "statement": "infra/main.bicep and infra/activity-log.bicep are the baseline configuration for all Azure resources; local-lab/cloud-init/user-data.yaml is the baseline for zt-app-01. The Azure baseline is compiled and linted in CI with bicepconfig.json raising security rules to errors, and every deployment runs what-if first. The baseline version is the git commit of the lab repository.",
+      "by_component": {"iac": "Bicep templates and bicepconfig.json.", "arc-server": "cloud-init user-data.", "pipeline-ci": "Bicep build and lint job."},
+      "validation": "CI bicep build and lint; 01-deploy.sh what-if", "evidence": ["EVD-001"], "threats": ["T14"],
+      "method": ["Examine", "Test"], "outcome": "Satisfied", "result": "EVD-001: build and lint clean."
+    },
+    {
+      "id": "CM-3", "name": "Configuration Change Control", "source": "package", "status": "implemented", "origination": "system-specific", "role": "change-approver",
+      "statement": "Changes reach Azure through the deploy-lab workflow, which runs only on workflow_dispatch, waits for approval by the required reviewer on environment lab, and runs az deployment group what-if before az deployment group create. Pull requests cannot deploy: CI runs with contents: read and no id-token permission. Not listed in the lab control-mapping.csv; added because the mechanism is implemented and evidenced (EVD-010d shows the approval gate).",
+      "by_component": {"pipeline-deploy": "workflow_dispatch, environment lab, what-if step.", "pipeline-ci": "No Azure access from CI."},
+      "validation": "test_deploy_uses_oidc_manual_trigger_and_environment", "evidence": ["EVD-010", "EVD-002"], "threats": ["T10", "T14"],
+      "method": ["Examine", "Test"], "outcome": "Satisfied", "result": "EVD-010d: deploy ran after human approval. The System Administrator can still deploy directly with 01-deploy.sh; that path is recorded in the Activity Log but not gated."
+    },
+    {
+      "id": "CM-6", "name": "Configuration Settings", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "shared", "role": "isso",
+      "statement": "Required settings are checked by built-in audit policies assigned by scripts/03-policy.sh: RBAC permission model, deletion protection, soft delete, secret expiration, secret content type, Key Vault resource logs, Key Vault firewall, private link, custom RBAC role usage, and periodic update assessment. On zt-app-01 kernel and network sysctls are set by cloud-init (90-zt.conf).",
+      "by_component": {"policy": "Ten zt-* assignments.", "arc-server": "Sysctl settings."},
+      "validation": "03-policy.sh", "evidence": ["EVD-008"], "threats": ["T13", "T14"],
+      "method": ["Examine"], "outcome": "Satisfied", "result": "EVD-008. In-guest settings on zt-app-01 are not visible to Azure Policy (RISK-09)."
+    },
+    {
+      "id": "CM-7", "name": "Least Functionality", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "system-specific", "role": "system-administrator",
+      "statement": "Key Vault integrations enabledForDeployment, enabledForTemplateDeployment and enabledForDiskEncryption are false. No public IP is defined anywhere in the template. Arc agent runs in monitor mode, which disables remote extensions, run-command and SSH over Arc. zt-app runs under a systemd sandbox (NoNewPrivileges, empty CapabilityBoundingSet, ProtectSystem strict, SystemCallFilter @system-service). The SSRF-prone fetch endpoint in zt-app is disabled by default.",
+      "by_component": {"kv": "Integrations disabled (C3).", "arc-server": "azcmagent config.mode monitor.", "app": "systemd sandbox."},
+      "validation": "test_key_vault_least_functionality; test_no_public_ip_anywhere; azcmagent config list", "evidence": ["EVD-005", "EVD-013"], "threats": ["T11", "T18"],
+      "method": ["Examine", "Test"], "outcome": "Satisfied", "result": "C3 PASS; tests passed; monitor mode recorded in EVD-013 transcripts."
+    },
+    {
+      "id": "CP-2", "name": "Contingency Plan", "source": "package", "status": "partial", "origination": "system-specific", "role": "system-owner",
+      "statement": "plans/contingency-plan.md documents the business impact analysis, recovery objectives, recovery strategies (soft-delete recovery, redeploy from Bicep, rebuild of zt-app-01 from cloud-init) and roles. Partial: the plan has not been exercised (CP-4).",
+      "by_component": {"plans": "Contingency plan v1.0."},
+      "validation": "Examine plan", "evidence": ["PKG-CP"], "threats": ["T06"],
+      "method": ["Examine"], "outcome": "Partially satisfied", "result": "Plan documented; not exercised."
+    },
+    {
+      "id": "CP-4", "name": "Contingency Plan Testing", "source": "package", "status": "planned", "origination": "system-specific", "role": "system-administrator",
+      "statement": "A restore test procedure is defined in plans/contingency-plan.md section 6 (delete and recover a secret, redeploy from Bicep, verify with 02-verify.sh and the secret hash). It has not yet been executed. Tracked as POAM-012.",
+      "by_component": {"plans": "Restore test procedure."},
+      "validation": "Execute the restore test", "evidence": ["PKG-CP"], "threats": ["T06"],
+      "method": ["Test"], "outcome": "To be executed", "result": "Not executed."
+    },
+    {
+      "id": "CP-10", "name": "System Recovery and Reconstitution", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "shared", "role": "system-administrator",
+      "statement": "Vault sc500kv<suffix> has soft delete with 7-day retention and purge protection enabled, so a deleted vault or secret can be recovered with az keyvault recover or az keyvault secret recover and cannot be purged within the retention window, including by an Owner. The full Azure baseline can be reconstituted by redeploying infra/main.bicep, which regenerates both secret values. Soft-delete mechanics are provided by the platform.",
+      "by_component": {"kv": "enableSoftDelete, softDeleteRetentionInDays 7, enablePurgeProtection true.", "iac": "Redeploy reconstitutes the baseline."},
+      "validation": "test_key_vault_is_recoverable; 02-verify.sh C3", "evidence": ["EVD-005"], "threats": ["T06"],
+      "method": ["Examine", "Test"], "outcome": "Satisfied", "result": "Configuration verified (C3). An actual recovery has not been performed (CP-4)."
+    },
+    {
+      "id": "IA-2", "name": "Identification and Authentication (Organizational Users)", "source": "lab-csv", "csv_status": "Partially implemented (no Conditional Access/PIM on free tier)", "status": "partial", "origination": "shared", "role": "system-administrator",
+      "statement": "The System Administrator signs in to Azure with an Entra ID account; MFA is enforced by Entra ID security defaults (zero Conditional Access policies exist). Enforcement was observed: the first az login was refused with AADSTS50076 and four device-code sign-ins required MFA. On zt-app-01 the administrator authenticates with an SSH key only. Partial: no Conditional Access policy and no Privileged Identity Management, because both need Entra ID P1/P2.",
+      "by_component": {"entra": "Security defaults (inherited MFA mechanism).", "arc-server": "Key-only SSH, AllowUsers."},
+      "validation": "Manual: Entra admin center screenshot", "evidence": ["EVD-011"], "threats": ["T15"],
+      "method": ["Test", "Interview"], "outcome": "Partially satisfied", "result": "MFA enforcement observed by behaviour; configuration screenshot not captured. CA/PIM absent (POAM-005)."
+    },
+    {
+      "id": "IA-4", "name": "Identifier Management", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "system-specific", "role": "system-administrator",
+      "statement": "Resource identifiers are unique per deployment through the suffix parameter (instance of 2026-10-28: zt1028182). Each workload is identified by its own principal ID; identifiers are never shared between the workload, the administrator and the pipeline.",
+      "by_component": {"iac": "Names built from suffix in infra/main.bicep.", "mi": "Distinct principal ID."},
+      "validation": "02-verify.sh C1", "evidence": ["EVD-004"], "threats": ["T03"],
+      "method": ["Examine"], "outcome": "Satisfied", "result": "C1 PASS."
+    },
+    {
+      "id": "IA-5", "name": "Authenticator Management", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "shared", "role": "system-administrator",
+      "statement": "No static credential exists for any non-person identity. Managed identity and Arc tokens are issued and rotated by the platform. The pipeline signs in with OIDC federation bound to subject repo:<owner>@<id>/<repo>@<id>:environment:lab; its application has zero client secrets. Secrets in the vault expire 90 days after deployment, and every deployment generates new values (secure parameters defaulting to newGuid()).",
+      "by_component": {"pipeline-deploy": "Federated credential github-lab-environment; client secret list empty (EVD-010c).", "kv": "exp attribute on both secrets.", "azure-platform": "Token issuance and rotation (inherited)."},
+      "validation": "test_secrets_expire_and_have_content_type; 05-oidc-github.sh credential check", "evidence": ["EVD-002", "EVD-010"], "threats": ["T01", "T09", "T13"],
+      "method": ["Examine", "Test"], "outcome": "Satisfied", "result": "EVD-010c empty; C4 PASS (both secrets expire 2027-01-26)."
+    },
+    {
+      "id": "IA-5(7)", "name": "No Embedded Unencrypted Static Authenticators", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "system-specific", "role": "system-administrator",
+      "statement": "Secret values are generated as @secure() parameters inside the deployment and are never written to the repository, parameter files or logs. Gitleaks scans full git history on every push and tests/test_repo_hygiene.py fails the build on credential patterns.",
+      "by_component": {"pipeline-ci": "Gitleaks job and hygiene tests.", "iac": "Secure parameters."},
+      "validation": "test_no_credentials_in_repository; CI Gitleaks", "evidence": ["EVD-003"], "threats": ["T01"],
+      "method": ["Examine", "Test"], "outcome": "Satisfied", "result": "EVD-003 clean; attack A02 found no credential on zt-app-01."
+    },
+    {
+      "id": "IA-9", "name": "Service Identification and Authentication", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "shared", "role": "system-administrator",
+      "statement": "Services authenticate with platform identities. zt-app on zt-app-01 obtains tokens from the local Arc endpoint (HIMDS, localhost:40342) through a challenge-response: a 401 response names a key file readable only by root and group himds, and the token request must present its content. The optional Azure VM uses IMDS for sc500-mi-<suffix>.",
+      "by_component": {"arc-server": "HIMDS challenge-response.", "app": "Token request implemented in zt_app.py.", "probe-vm": "IMDS path (planned)."},
+      "validation": "probe imds_token=200 read_app_secret=200; attacks a04", "evidence": ["EVD-007", "EVD-013"], "threats": ["T01", "T02", "T16"],
+      "method": ["Test"], "outcome": "Satisfied", "result": "EVD-013b: token 200, read_app_secret 200 with matching hash."
+    },
+    {
+      "id": "IR-4", "name": "Incident Handling", "source": "lab-csv", "csv_status": "Documented", "status": "partial", "origination": "system-specific", "role": "incident-response-lead",
+      "statement": "Incident handling follows plans/incident-response-plan.md and the lab runbook docs/incident-runbook.md, which cover suspected token theft, unexpected role assignment, diagnostic-setting deletion and vault deletion. Detection inputs are the activity-log alerts and the KQL queries. Partial: the tabletop exercise has not been run.",
+      "by_component": {"plans": "IR plan with Key Vault exfiltration playbook.", "alerts": "Alert notifications start the process."},
+      "validation": "docs/incident-runbook.md tabletop", "evidence": ["EVD-009", "PKG-IRP"], "threats": ["T02", "T04", "T07"],
+      "method": ["Examine", "Interview"], "outcome": "Partially satisfied", "result": "Procedures documented; tabletop to be executed (POAM-010)."
+    },
+    {
+      "id": "IR-8", "name": "Incident Response Plan", "source": "package", "status": "partial", "origination": "system-specific", "role": "incident-response-lead",
+      "statement": "plans/incident-response-plan.md defines scope, roles, severity levels, phases, communication and a playbook for a Key Vault secret exfiltration attempt. Partial: not yet tested or approved.",
+      "by_component": {"plans": "IR plan v1.0."},
+      "validation": "Examine plan", "evidence": ["PKG-IRP"], "threats": [],
+      "method": ["Examine"], "outcome": "Partially satisfied", "result": "Plan documented."
+    },
+    {
+      "id": "PL-2", "name": "System Security and Privacy Plans", "source": "package", "status": "partial", "origination": "system-specific", "role": "isso",
+      "statement": "This SSP (ssp/SSP.md, rendered to OSCAL in oscal/ssp.json) describes the boundary, categorization, components, data flows and control implementations, and is regenerated from data/controls.json. CI fails if the OSCAL file is stale. Partial: not reviewed or approved by an Authorizing Official.",
+      "by_component": {"plans": "SSP v1.0."},
+      "validation": "tools/check_oscal.py; tools/check_consistency.py", "evidence": ["PKG-SSP"], "threats": [],
+      "method": ["Examine"], "outcome": "Partially satisfied", "result": "Document complete and machine-checked; no approval."
+    },
+    {
+      "id": "RA-3", "name": "Risk Assessment", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "system-specific", "role": "isso",
+      "statement": "threat-model.md is the risk assessment: STRIDE per element over a data-flow diagram, likelihood and impact scored 1-3 before and after controls, threats T01-T18 mapped to ATT&CK, and a residual risk register RISK-01 to RISK-09. tests/test_traceability.py fails the build if a threat has no control. risk/risk-register.csv in this package restates the risks in cause, event, consequence form.",
+      "by_component": {"pipeline-ci": "Traceability tests.", "plans": "risk/risk-register.csv."},
+      "validation": "threat-model.md; test_traceability.py", "evidence": ["EVD-002"], "threats": ["T01", "T15"],
+      "method": ["Examine"], "outcome": "Satisfied", "result": "Traceability tests passed in EVD-002."
+    },
+    {
+      "id": "RA-5", "name": "Vulnerability Monitoring and Scanning", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "shared", "role": "isso",
+      "statement": "Checkov scans the compiled ARM template in CI and uploads SARIF to the repository Security tab; four checks are skipped with written justification in .checkov.yaml, each tied to a residual risk. Defender for Cloud foundational CSPM assesses the resource group against the Microsoft cloud security benchmark. No host vulnerability scanner runs on zt-app-01.",
+      "by_component": {"pipeline-ci": "Checkov job.", "policy": "Defender CSPM."},
+      "validation": "CI checkov job; 03-policy.sh report", "evidence": ["EVD-003", "EVD-012"], "threats": ["T14"],
+      "method": ["Examine", "Test"], "outcome": "Satisfied", "result": "Checkov 20 passed, 0 failed; 6 Defender findings, each explained (EVD-012)."
+    },
+    {
+      "id": "SA-11", "name": "Developer Testing and Evaluation", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "system-specific", "role": "system-administrator",
+      "statement": "43 pytest tests run in CI: design tests on the compiled ARM template (role scope, firewall, purge protection, no public IP, NSG rules), repository hygiene, traceability and the zt-app SSRF guard. A mutation check (break the template, confirm tests fail) is recorded in the lab journal.",
+      "by_component": {"pipeline-ci": "tests job."},
+      "validation": "pytest in CI", "evidence": ["EVD-002"], "threats": ["T14"],
+      "method": ["Test"], "outcome": "Satisfied", "result": "43 passed."
+    },
+    {
+      "id": "SC-7", "name": "Boundary Protection", "source": "lab-csv", "csv_status": "Implemented (RISK-01 RISK-02 accepted)", "status": "implemented", "origination": "shared", "role": "system-administrator",
+      "statement": "The vault firewall denies by default (defaultAction Deny, bypass None) and allows only the IP rule for the administrator and on-premises egress address; publicNetworkAccess remains Enabled because no Private Endpoint is deployed (RISK-01). On zt-app-01, ufw allows inbound only from the host-only network on TCP 22 and 8080; outbound traffic is not filtered (RISK-08). For the optional Azure VM, sc500-nsg-<suffix> denies all inbound and denies Internet egress, allowing only AzureKeyVault and Storage on 443 (RISK-02 for Storage); that path is defined in IaC but was not deployed.",
+      "by_component": {"kv": "networkAcls in EVD-005.", "arc-server": "ufw default deny inbound.", "probe-vm": "NSG rules (planned)."},
+      "validation": "test_key_vault_firewall_default_deny; probe internet_egress=000", "evidence": ["EVD-005", "EVD-007"], "threats": ["T05", "T11", "T12"],
+      "method": ["Examine", "Test"], "outcome": "Partially satisfied", "result": "Firewall config verified. internet_egress returned 200 on zt-app-01 (expected: no egress filter on-premises). The 000 result applies to the Azure VM path, which was not executed. C6 manual off-network check not recorded."
+    },
+    {
+      "id": "SC-8", "name": "Transmission Confidentiality and Integrity", "source": "lab-csv", "csv_status": "Inherited", "status": "implemented", "origination": "inherited", "role": "system-owner",
+      "statement": "Key Vault, ARM, Entra ID and Azure Arc endpoints accept only TLS 1.2 or later; this is enforced by the provider and inherited. The app-to-HIMDS call is HTTP on localhost only. The zt-app /secret-check endpoint is plain HTTP on the host-only network and returns only length and hash prefix, never the secret.",
+      "by_component": {"azure-platform": "TLS enforcement on service endpoints (inherited).", "app": "HTTP on host-only network (POAM-013)."},
+      "validation": "Inherited from Azure", "evidence": ["EVD-007"], "threats": ["T05"],
+      "method": ["Examine"], "outcome": "Satisfied", "result": "Inherited. Provider attestation not collected for this lab."
+    },
+    {
+      "id": "SC-28", "name": "Protection of Information at Rest", "source": "lab-csv", "csv_status": "Implemented (RISK-04 accepted)", "status": "implemented", "origination": "shared", "role": "system-owner",
+      "statement": "Secrets are stored in Key Vault, which encrypts them at rest (provider-managed keys). Managed disks of the optional Azure VM are platform-encrypted at rest; encryption at host is not enabled (RISK-04). The zt-app-01 virtual disk on the administrator workstation is not covered by this control statement.",
+      "by_component": {"kv": "Secret storage.", "azure-platform": "Encryption at rest (inherited)."},
+      "validation": "02-verify.sh C3", "evidence": ["EVD-005"], "threats": ["T05"],
+      "method": ["Examine"], "outcome": "Satisfied", "result": "Inherited mechanism; vault configuration verified."
+    },
+    {
+      "id": "SI-4", "name": "System Monitoring", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "system-specific", "role": "isso",
+      "statement": "Five activity-log alerts (sc500-alert-*) notify on role assignment write/delete, vault write/delete and diagnostic-setting delete. KQL hunts detect secret reads from a previously unseen IP per identity (kv-access-from-unexpected-network.kql, 7-day baseline) and denied data-plane calls (kv-denied-access.kql). On zt-app-01, auditd and the zt-app journal (ssrf_fetch events) provide host monitoring.",
+      "by_component": {"alerts": "Five alerts.", "law": "Hunt queries.", "arc-server": "auditd, journald."},
+      "validation": "Alert rules in main.bicep; queries/*.kql", "evidence": ["EVD-009"], "threats": ["T02", "T04", "T06", "T07"],
+      "method": ["Examine", "Test"], "outcome": "Satisfied", "result": "EVD-009 populated. Alert delivery not recorded as evidence."
+    },
+    {
+      "id": "SI-10", "name": "Information Input Validation", "source": "lab-csv", "csv_status": "Implemented (finding tracked in lab journal)", "status": "implemented", "origination": "system-specific", "role": "system-administrator",
+      "statement": "The zt-app fetch endpoint is disabled by default. When enabled for testing it allows only http and https, resolves the host and blocks loopback, link-local, private and other internal addresses, and does not follow redirects (fix for finding F-005). The Arc identity endpoint additionally requires an Authorization header that an SSRF cannot set. Residual: a DNS-rebinding race between check and fetch (POAM-009).",
+      "by_component": {"app": "URL validation in zt_app.py; tests/test_app_ssrf_guard.py."},
+      "validation": "attacks/run-attacks.sh a03", "evidence": ["EVD-013"], "threats": ["T17"],
+      "method": ["Test"], "outcome": "Satisfied", "result": "A03 found F-005; after the fix A08 blocked 8/8 internal targets."
+    },
+    {
+      "id": "SR-3", "name": "Supply Chain Controls and Processes", "source": "lab-csv", "csv_status": "Implemented", "status": "implemented", "origination": "system-specific", "role": "system-administrator",
+      "statement": "Dependabot proposes weekly updates for GitHub Actions and pip dependencies. Deployment is restricted to the protected environment lab. The Ubuntu cloud image for zt-app-01 was verified by SHA-256 and the GPG signature of SHA256SUMS before import. Third-party providers are assessed with vendor/third-party-risk-questionnaire.md.",
+      "by_component": {"pipeline-ci": "dependabot.yml.", "pipeline-deploy": "Environment protection.", "arc-server": "Image verification."},
+      "validation": ".github/dependabot.yml; test_deploy_uses_oidc_manual_trigger_and_environment", "evidence": ["EVD-002"], "threats": ["T10"],
+      "method": ["Examine"], "outcome": "Satisfied", "result": "Configuration present; test passed."
+    }
+  ]
+}

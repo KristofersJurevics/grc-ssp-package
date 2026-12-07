@@ -1,0 +1,4549 @@
+{
+  "system-security-plan": {
+    "uuid": "9da213af-1761-5da5-a7ba-91c1710662e7",
+    "metadata": {
+      "title": "System Security Plan: Azure IAM Zero Trust Lab (AIZT-LAB-01)",
+      "last-modified": "2026-12-07T00:00:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.1.2",
+      "roles": [
+        {
+          "id": "system-owner",
+          "title": "System Owner",
+          "description": "Accountable for the system, its risk acceptances and this SSP."
+        },
+        {
+          "id": "authorizing-official",
+          "title": "Authorizing Official",
+          "description": "Not appointed. The lab is not authorized; the role is listed so the document structure is complete."
+        },
+        {
+          "id": "isso",
+          "title": "Information System Security Officer (ISSO)",
+          "description": "Maintains the SSP, POA&M and risk register; reviews audit records and alert notifications."
+        },
+        {
+          "id": "system-administrator",
+          "title": "System Administrator",
+          "description": "Deploys infrastructure, seeds and rotates secrets (Key Vault Secrets Officer on one vault), administers zt-app-01."
+        },
+        {
+          "id": "change-approver",
+          "title": "Change Approver",
+          "description": "Required reviewer on the GitHub environment lab; approves each pipeline deployment."
+        },
+        {
+          "id": "incident-response-lead",
+          "title": "Incident Response Lead",
+          "description": "Runs the incident response plan and its Key Vault playbook."
+        }
+      ],
+      "parties": [
+        {
+          "uuid": "1e854b2b-4896-5b7f-806e-e7147cbe71bc",
+          "type": "organization",
+          "name": "Lab security engineering (portfolio system, no legal entity)"
+        }
+      ],
+      "responsible-parties": [
+        {
+          "role-id": "system-owner",
+          "party-uuids": [
+            "1e854b2b-4896-5b7f-806e-e7147cbe71bc"
+          ]
+        },
+        {
+          "role-id": "isso",
+          "party-uuids": [
+            "1e854b2b-4896-5b7f-806e-e7147cbe71bc"
+          ]
+        },
+        {
+          "role-id": "system-administrator",
+          "party-uuids": [
+            "1e854b2b-4896-5b7f-806e-e7147cbe71bc"
+          ]
+        },
+        {
+          "role-id": "change-approver",
+          "party-uuids": [
+            "1e854b2b-4896-5b7f-806e-e7147cbe71bc"
+          ]
+        },
+        {
+          "role-id": "incident-response-lead",
+          "party-uuids": [
+            "1e854b2b-4896-5b7f-806e-e7147cbe71bc"
+          ]
+        }
+      ],
+      "remarks": "In this lab one individual holds every role. Separation of duties between people is therefore not achieved; separation between identities (workload, administrator, pipeline) is."
+    },
+    "import-profile": {
+      "href": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json"
+    },
+    "system-characteristics": {
+      "system-ids": [
+        {
+          "identifier-type": "https://ietf.org/rfc/rfc4122",
+          "id": "d1f9e82b-96a0-57ef-8f7e-b572a203451a"
+        },
+        {
+          "identifier-type": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal",
+          "id": "AIZT-LAB-01"
+        }
+      ],
+      "system-name": "Azure IAM Zero Trust Lab",
+      "system-name-short": "AIZTL",
+      "description": "A hybrid lab workload that retrieves one application secret from Azure Key Vault without any stored credential. The workload runs on an on-premises Ubuntu 24.04 server (zt-app-01, VirtualBox) that authenticates to Azure through its Azure Arc system-assigned managed identity. The Azure side (resource group rg-sc500-iam-zt-lab, region eastus) holds a user-assigned managed identity, an RBAC-mode Key Vault with two secrets (one in use, one decoy), a Log Analytics workspace, activity-log alerts and audit-only Azure Policy assignments. Infrastructure is defined in Bicep and deployed either by the System Administrator or by a GitHub Actions workflow that signs in with OpenID Connect federation and holds no stored secret. All data is synthetic.",
+      "security-sensitivity-level": "fips-199-moderate",
+      "system-information": {
+        "information-types": [
+          {
+            "uuid": "c7561605-ec3c-531b-ae5e-59d146318c55",
+            "title": "Information Security",
+            "description": "Authentication material and access-control configuration: the application secret app-db-password (a generated value standing in for a database password), the decoy secret, managed identity and federated credential configuration, and RBAC role assignments.",
+            "categorizations": [
+              {
+                "system": "https://doi.org/10.6028/NIST.SP.800-60v2r1",
+                "information-type-ids": [
+                  "C.3.5.5"
+                ]
+              }
+            ],
+            "confidentiality-impact": {
+              "base": "fips-199-low",
+              "selected": "fips-199-moderate",
+              "adjustment-justification": "The provisional value is Low. Raised to Moderate because the secret is an authenticator for a downstream data store: disclosure would let an attacker act as the application against that store (SP 800-60 Vol. 1 special factor for authentication information)."
+            },
+            "integrity-impact": {
+              "base": "fips-199-moderate",
+              "selected": "fips-199-moderate"
+            },
+            "availability-impact": {
+              "base": "fips-199-low",
+              "selected": "fips-199-low"
+            }
+          },
+          {
+            "uuid": "9786ee3a-6d9c-5b1d-8c2a-2b5ac16fe5bd",
+            "title": "System and Network Monitoring",
+            "description": "Key Vault AuditEvent records, the subscription Activity Log export, activity-log alert notifications, auditd records on zt-app-01 and KQL hunt results.",
+            "categorizations": [
+              {
+                "system": "https://doi.org/10.6028/NIST.SP.800-60v2r1",
+                "information-type-ids": [
+                  "C.3.5.8"
+                ]
+              }
+            ],
+            "confidentiality-impact": {
+              "base": "fips-199-moderate",
+              "selected": "fips-199-moderate"
+            },
+            "integrity-impact": {
+              "base": "fips-199-moderate",
+              "selected": "fips-199-moderate"
+            },
+            "availability-impact": {
+              "base": "fips-199-low",
+              "selected": "fips-199-low"
+            }
+          },
+          {
+            "uuid": "887532cc-bc65-5453-af29-367a754b2635",
+            "title": "Lifecycle/Change Management",
+            "description": "Bicep templates, deployment scripts, CI and deploy workflow definitions and their run logs. The source repository is public by design.",
+            "categorizations": [
+              {
+                "system": "https://doi.org/10.6028/NIST.SP.800-60v2r1",
+                "information-type-ids": [
+                  "C.3.5.2"
+                ]
+              }
+            ],
+            "confidentiality-impact": {
+              "base": "fips-199-low",
+              "selected": "fips-199-low"
+            },
+            "integrity-impact": {
+              "base": "fips-199-moderate",
+              "selected": "fips-199-moderate"
+            },
+            "availability-impact": {
+              "base": "fips-199-low",
+              "selected": "fips-199-low"
+            }
+          }
+        ]
+      },
+      "security-impact-level": {
+        "security-objective-confidentiality": "fips-199-moderate",
+        "security-objective-integrity": "fips-199-moderate",
+        "security-objective-availability": "fips-199-low"
+      },
+      "status": {
+        "state": "other",
+        "remarks": "Lab system. Deployed and verified on 2026-10-28. Not authorized; no Authorizing Official has issued an ATO."
+      },
+      "authorization-boundary": {
+        "description": "Resource group rg-sc500-iam-zt-lab and the subscription diagnostic setting sc500-activity-to-law; on-premises server zt-app-01 and the zt-app service; the deploy-lab workflow, its Entra application and federated credential. Microsoft Entra ID, the Azure platform and GitHub are external services whose controls are inherited. See ssp/SSP.md section 5."
+      },
+      "network-architecture": {
+        "description": "zt-app-01 sits on a VirtualBox host-only network 192.168.56.0/24 behind the administrator workstation, with NAT egress to the internet. It reaches Key Vault and Entra ID over TLS 443. The optional Azure VNet 10.20.0.0/24 is defined but not deployed."
+      },
+      "data-flow": {
+        "description": "Data flows DF-01 to DF-12 are listed in ssp/SSP.md section 6."
+      }
+    },
+    "system-implementation": {
+      "users": [
+        {
+          "uuid": "56ef22cb-989f-5b8b-be14-a775f178f2cc",
+          "title": "Lab administrator (Entra ID user)",
+          "props": [
+            {
+              "name": "type",
+              "value": "internal"
+            },
+            {
+              "name": "privilege-level",
+              "value": "privileged"
+            }
+          ],
+          "authorized-privileges": [
+            {
+              "title": "privileged",
+              "functions-performed": [
+                "Subscription Owner (RISK-05)",
+                "Key Vault Secrets Officer on sc500kv<suffix>",
+                "SSH (key-only) and sudo on zt-app-01"
+              ]
+            }
+          ],
+          "role-ids": [
+            "system-administrator",
+            "system-owner",
+            "isso"
+          ]
+        },
+        {
+          "uuid": "1d11bde7-5447-554c-9f11-4ce755d3d17f",
+          "title": "GitHub OIDC service principal (gh-oidc-azure-iam-zero-trust-lab)",
+          "props": [
+            {
+              "name": "type",
+              "value": "internal"
+            },
+            {
+              "name": "privilege-level",
+              "value": "privileged"
+            }
+          ],
+          "authorized-privileges": [
+            {
+              "title": "privileged",
+              "functions-performed": [
+                "Contributor on rg-sc500-iam-zt-lab",
+                "Role Based Access Control Administrator on rg-sc500-iam-zt-lab, ABAC-limited to granting Key Vault Secrets User"
+              ]
+            }
+          ],
+          "role-ids": [
+            "system-administrator"
+          ]
+        },
+        {
+          "uuid": "c80666f7-b797-525f-a9ba-9d50f82cdedb",
+          "title": "zt-app-01 Azure Arc system-assigned identity",
+          "props": [
+            {
+              "name": "type",
+              "value": "internal"
+            },
+            {
+              "name": "privilege-level",
+              "value": "non-privileged"
+            }
+          ],
+          "authorized-privileges": [
+            {
+              "title": "non-privileged",
+              "functions-performed": [
+                "Key Vault Secrets User on secret app-db-password only"
+              ]
+            }
+          ]
+        },
+        {
+          "uuid": "85c98a67-2f83-5f11-8b4b-c3c7811a0393",
+          "title": "User-assigned managed identity sc500-mi-<suffix>",
+          "props": [
+            {
+              "name": "type",
+              "value": "internal"
+            },
+            {
+              "name": "privilege-level",
+              "value": "non-privileged"
+            }
+          ],
+          "authorized-privileges": [
+            {
+              "title": "non-privileged",
+              "functions-performed": [
+                "Key Vault Secrets User on secret app-db-password only (used by the optional Azure probe VM)"
+              ]
+            }
+          ]
+        },
+        {
+          "uuid": "58d8a5ab-986c-575f-99d1-c1acc1f500aa",
+          "title": "ztapp local service account on zt-app-01",
+          "props": [
+            {
+              "name": "type",
+              "value": "internal"
+            },
+            {
+              "name": "privilege-level",
+              "value": "non-privileged"
+            }
+          ],
+          "authorized-privileges": [
+            {
+              "title": "non-privileged",
+              "functions-performed": [
+                "Runs zt-app; only non-root member of group himds"
+              ]
+            }
+          ]
+        },
+        {
+          "uuid": "ebe5301d-26c9-5854-beed-b2c764f8798e",
+          "title": "intern local test account on zt-app-01",
+          "props": [
+            {
+              "name": "type",
+              "value": "internal"
+            },
+            {
+              "name": "privilege-level",
+              "value": "non-privileged"
+            }
+          ],
+          "authorized-privileges": [
+            {
+              "title": "non-privileged",
+              "functions-performed": [
+                "No sudo; exists to run insider attack scenarios A01, A02, A07"
+              ]
+            }
+          ]
+        }
+      ],
+      "components": [
+        {
+          "uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+          "type": "this-system",
+          "title": "Azure IAM Zero Trust Lab",
+          "description": "The system as a whole.",
+          "status": {
+            "state": "operational"
+          }
+        },
+        {
+          "uuid": "c0977604-f72d-5e03-b918-a6f6dd99883b",
+          "type": "software",
+          "title": "zt-app-01 on-premises server (Ubuntu 24.04, Azure Arc agent in monitor mode)",
+          "description": "VirtualBox VM on the administrator workstation, host-only address 192.168.56.10, hardened by cloud-init (ufw, key-only sshd, fail2ban, auditd, unattended-upgrades). Arc agent config.mode = monitor.",
+          "status": {
+            "state": "operational"
+          }
+        },
+        {
+          "uuid": "eb0ddbd4-5d5b-5afa-991f-68f71c0ce632",
+          "type": "software",
+          "title": "zt-app service",
+          "description": "Stdlib Python service (app/zt_app.py) running as user ztapp under a sandboxed systemd unit (app/zt-app.service). Reads app-db-password through the Arc identity and exposes /secret-check on TCP 8080, returning only length and a SHA-256 prefix.",
+          "status": {
+            "state": "operational"
+          }
+        },
+        {
+          "uuid": "30b7f228-de59-5b2d-b712-4804f6038f08",
+          "type": "service",
+          "title": "User-assigned managed identity sc500-mi-<suffix>",
+          "description": "Workload identity for the optional Azure probe VM. Lifecycle owned by infra/main.bicep.",
+          "status": {
+            "state": "operational"
+          }
+        },
+        {
+          "uuid": "b95a3b3b-150b-5a53-8fb7-a54fa4d9c1f7",
+          "type": "service",
+          "title": "Azure Key Vault sc500kv<suffix>",
+          "description": "Standard SKU, RBAC permission model, soft delete 7 days, purge protection, firewall defaultAction Deny, bypass None, IP rule for the administrator egress address. Secrets app-db-password and unrelated-team-secret (decoy), both expiring 90 days after deployment.",
+          "status": {
+            "state": "operational"
+          }
+        },
+        {
+          "uuid": "ffceeb82-226b-5d37-9ea3-bb03a9c954d8",
+          "type": "service",
+          "title": "Log Analytics workspace sc500-law-<suffix> and diagnostic setting kv-audit-to-law",
+          "description": "PerGB2018, 30-day retention, 0.15 GB/day ingestion cap. Receives Key Vault AuditEvent and the subscription Activity Log.",
+          "status": {
+            "state": "operational"
+          }
+        },
+        {
+          "uuid": "5f6e8a3c-a06f-578f-ac39-2d2bad0eb657",
+          "type": "service",
+          "title": "Subscription diagnostic setting sc500-activity-to-law",
+          "description": "infra/activity-log.bicep. Exports Administrative, Security, Policy and Alert Activity Log categories to the workspace.",
+          "status": {
+            "state": "operational"
+          }
+        },
+        {
+          "uuid": "0b608a2f-ab2c-52da-9f19-89a5b0d4483e",
+          "type": "service",
+          "title": "Activity-log alerts sc500-alert-* and action group sc500-ag-<suffix>",
+          "description": "Five alerts on roleAssignments write/delete, vaults write/delete and diagnosticSettings delete, scoped to the resource group, email to the security operations mailbox.",
+          "status": {
+            "state": "operational"
+          }
+        },
+        {
+          "uuid": "3fb521f0-17e4-581c-86a7-1920c02f97ed",
+          "type": "service",
+          "title": "Azure Policy assignments zt-* and Defender for Cloud foundational CSPM",
+          "description": "Ten built-in audit-effect policies assigned at resource-group scope by scripts/03-policy.sh, plus the default Microsoft cloud security benchmark assignment.",
+          "status": {
+            "state": "operational"
+          }
+        },
+        {
+          "uuid": "1ee2257b-47e7-5574-920e-1613e9044198",
+          "type": "service",
+          "title": "GitHub Actions deploy-lab workflow with OIDC federation",
+          "description": ".github/workflows/deploy.yml. workflow_dispatch only, environment lab with a required reviewer, azure/login with OIDC, what-if before deploy. Entra app gh-oidc-azure-iam-zero-trust-lab with federated credential github-lab-environment, zero client secrets.",
+          "status": {
+            "state": "operational"
+          }
+        },
+        {
+          "uuid": "0d36f555-1216-53d0-9e6b-81236b573b85",
+          "type": "software",
+          "title": "GitHub Actions CI workflow and Dependabot",
+          "description": ".github/workflows/ci.yml: Bicep build and lint, pytest (43 tests), Checkov, Gitleaks, permissions contents: read. .github/dependabot.yml: weekly updates for actions and pip.",
+          "status": {
+            "state": "operational"
+          }
+        },
+        {
+          "uuid": "e3d3abec-d0b4-5055-8a81-903e27e4eab1",
+          "type": "software",
+          "title": "Bicep baseline and operations scripts",
+          "description": "infra/main.bicep, infra/activity-log.bicep, bicepconfig.json and scripts/00-05, 99.",
+          "status": {
+            "state": "operational"
+          }
+        },
+        {
+          "uuid": "7c01550c-fb8b-5734-9320-2b395bed3f96",
+          "type": "software",
+          "title": "Optional Azure probe VM, VNet and NSG (deployWorkload=true)",
+          "description": "sc500-vm-<suffix> (B1s, Ubuntu 22.04, Trusted Launch, no public IP), sc500-vnet-<suffix> 10.20.0.0/24 with snet-workload /27 and a Microsoft.KeyVault service endpoint, sc500-nsg-<suffix> with deny-all inbound and deny-Internet egress. Defined in IaC; not deployed in the 2026-10-28 baseline.",
+          "status": {
+            "state": "other",
+            "remarks": "Planned. Defined in infra/main.bicep behind deployWorkload; not deployed when evidence was captured."
+          }
+        },
+        {
+          "uuid": "60e01a6d-7f2e-5797-a8ab-fd78dfc8c47f",
+          "type": "service",
+          "title": "Microsoft Entra ID (security defaults)",
+          "description": "External identity provider. Issues tokens to the administrator, the pipeline and the managed identities. MFA enforced by security defaults.",
+          "status": {
+            "state": "operational"
+          },
+          "props": [
+            {
+              "name": "inherited",
+              "value": "true",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ]
+        },
+        {
+          "uuid": "915be486-a01d-54be-a7b0-d89f128a88d0",
+          "type": "service",
+          "title": "Microsoft Azure platform (ARM, Key Vault service, Azure Monitor, Azure Arc service)",
+          "description": "Provider-operated services. Supplies RBAC enforcement, TLS endpoints, encryption at rest, Activity Log, physical and environmental protection of Azure data centers.",
+          "status": {
+            "state": "operational"
+          },
+          "props": [
+            {
+              "name": "inherited",
+              "value": "true",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ]
+        },
+        {
+          "uuid": "4beacc72-215a-5cce-9c9b-1057d57ad4e0",
+          "type": "service",
+          "title": "GitHub (repository hosting, hosted runners, OIDC token issuer)",
+          "description": "Provider-operated. Hosts the public repository, runs workflows on GitHub-hosted runners and issues OIDC tokens.",
+          "status": {
+            "state": "operational"
+          },
+          "props": [
+            {
+              "name": "inherited",
+              "value": "true",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ]
+        },
+        {
+          "uuid": "093be83c-6c90-5026-9c2f-c7d97b0cd401",
+          "type": "policy",
+          "title": "Access Control, Audit and Accountability, Configuration Management policies",
+          "description": "policies/ in this package.",
+          "status": {
+            "state": "operational"
+          }
+        },
+        {
+          "uuid": "a57a423e-026d-54f7-bc22-08f49290d9dd",
+          "type": "plan",
+          "title": "SSP, POA&M, incident response plan, contingency plan",
+          "description": "ssp/, poam/, plans/ in this package.",
+          "status": {
+            "state": "operational"
+          }
+        }
+      ],
+      "remarks": "Azure services are consumed from a commercial subscription. No leveraged authorization is claimed; inherited controls are described, not attested."
+    },
+    "control-implementation": {
+      "description": "Implementation of 41 NIST SP 800-53 Rev 5 controls for Azure IAM Zero Trust Lab: 31 from the lab control mapping and 10 governance controls implemented by this package. Controls of the Moderate baseline not listed here are not addressed by this plan.",
+      "implemented-requirements": [
+        {
+          "uuid": "4da1657e-a471-51e5-88ec-a87b204799dc",
+          "control-id": "ac-1",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "package",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#98ed0314-de83-5392-9822-ed44348620ad",
+              "rel": "reference",
+              "text": "PKG-POL"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-owner"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ac-1_smt",
+              "uuid": "5793e558-8a05-5dbf-80ef-d2d9a9a29a3e",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "d8c2bbc9-3221-585a-92f7-2a3343a2b49a",
+                  "description": "The Access Control policy (policies/access-control-policy.md) states purpose, scope, roles and requirements mapped to AC and IA controls. Procedures are the lab scripts that apply and verify the policy: scripts/01-deploy.sh, scripts/02-verify.sh, scripts/05-oidc-github.sh. The policy is reviewed annually and after any change to infra/ or .github/workflows/. Partial: the policy has not been approved by an Authorizing Official and there is no workforce to disseminate it to.",
+                  "implementation-status": {
+                    "state": "partial"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-owner"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#98ed0314-de83-5392-9822-ed44348620ad",
+                      "rel": "reference",
+                      "text": "PKG-POL"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "093be83c-6c90-5026-9c2f-c7d97b0cd401",
+                  "uuid": "95c9213f-303c-59cd-88a0-0b605f35129f",
+                  "description": "Access Control policy, version 1.0.",
+                  "implementation-status": {
+                    "state": "partial"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: Examine policy and procedure scripts"
+        },
+        {
+          "uuid": "d08e60af-0685-5971-b38e-e06df5c6133c",
+          "control-id": "ac-2",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T03",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#0448315a-17ad-57f4-b051-1a12768e1a39",
+              "rel": "reference",
+              "text": "EVD-004"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ac-2_smt",
+              "uuid": "f2a7600e-a8ab-57e6-b08f-d62cb61b57f7",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "d016e6da-6e32-5b03-afce-73c2012b4032",
+                  "description": "Accounts are defined as code. The workload has one dedicated identity per execution context: user-assigned managed identity sc500-mi-<suffix> (Azure) and the Azure Arc system-assigned identity of zt-app-01 (on-premises). Both are created by deployment (infra/main.bicep, local-lab/arc-onboard.sh) and removed by scripts/99-teardown.sh. Account types in use are listed in the Users table (section 9). The pipeline identity is created by scripts/05-oidc-github.sh with a single federated credential and no client secret.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#0448315a-17ad-57f4-b051-1a12768e1a39",
+                      "rel": "reference",
+                      "text": "EVD-004"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "30b7f228-de59-5b2d-b712-4804f6038f08",
+                  "uuid": "13d9e439-fdd2-5371-83ba-2c9c8df33a27",
+                  "description": "Identity resource and its single role assignment are declared in infra/main.bicep; deleted with the resource group.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "c0977604-f72d-5e03-b918-a6f6dd99883b",
+                  "uuid": "ecefbea3-946c-5311-8e72-117d6e30ab48",
+                  "description": "Arc identity is created at onboarding and bound to the machine resource zt-app-01.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "e3d3abec-d0b4-5055-8a81-903e27e4eab1",
+                  "uuid": "a050758a-4c3e-5275-bfc0-131cebf10fe5",
+                  "description": "02-verify.sh C1 counts role assignments for the workload identity and fails if the count is not 1.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: 02-verify.sh C1; test_workload_uses_user_assigned_managed_identity"
+        },
+        {
+          "uuid": "6b6a1c0b-d98f-56f3-ba20-ac21a11e0960",
+          "control-id": "ac-3",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "shared",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T03",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T05",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#3f16266d-313b-5078-bf84-aefedc0a16b0",
+              "rel": "reference",
+              "text": "EVD-005"
+            },
+            {
+              "href": "#ddf85b6f-74b0-50b4-9737-d27c43a14aad",
+              "rel": "reference",
+              "text": "EVD-007"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ac-3_smt",
+              "uuid": "b3866401-b721-597b-ae8c-2dd6278a8b87",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "12c5b8e4-bbde-5009-9415-817c39237e99",
+                  "description": "Key Vault sc500kv<suffix> uses the Azure RBAC permission model only (enableRbacAuthorization: true, zero access policies). Every data-plane call is authorized by Azure RBAC against the caller's token; the system configures the role assignments, the platform enforces them. Enforcement was observed from the workload: read of app-db-password returned 200, read of unrelated-team-secret returned 403 ForbiddenByRbac.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#3f16266d-313b-5078-bf84-aefedc0a16b0",
+                      "rel": "reference",
+                      "text": "EVD-005"
+                    },
+                    {
+                      "href": "#ddf85b6f-74b0-50b4-9737-d27c43a14aad",
+                      "rel": "reference",
+                      "text": "EVD-007"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "b95a3b3b-150b-5a53-8fb7-a54fa4d9c1f7",
+                  "uuid": "de308c3d-a575-5ab0-8a1c-fa2f331fb2e5",
+                  "description": "enableRbacAuthorization true; accessPolicies empty (02-verify.sh C3).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "915be486-a01d-54be-a7b0-d89f128a88d0",
+                  "uuid": "7696d874-edd3-5aa5-ae85-f379c6056a67",
+                  "description": "Key Vault service evaluates RBAC on every request (inherited enforcement).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "props": [
+                    {
+                      "name": "provided-by-provider",
+                      "value": "true",
+                      "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: 02-verify.sh C3; probes read_app_secret=200 read_decoy_secret=403"
+        },
+        {
+          "uuid": "22101c6d-f71e-58a8-8abb-5d88362b3141",
+          "control-id": "ac-6",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T03",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T04",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T16",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#0448315a-17ad-57f4-b051-1a12768e1a39",
+              "rel": "reference",
+              "text": "EVD-004"
+            },
+            {
+              "href": "#ddf85b6f-74b0-50b4-9737-d27c43a14aad",
+              "rel": "reference",
+              "text": "EVD-007"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ac-6_smt",
+              "uuid": "fe98a260-2521-52b2-9657-5e0aa6b7d22d",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "b6818f82-87be-500b-90e1-82db20ba8856",
+                  "description": "Workload identities hold exactly one role, Key Vault Secrets User, scoped to the single secret resource .../vaults/sc500kv<suffix>/secrets/app-db-password (role assignments workloadSecretReader and arcSecretReader in infra/main.bicep). They hold no vault-, resource-group- or subscription-level role. On zt-app-01 only the service account ztapp, besides root, belongs to group himds and can obtain the Arc token.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#0448315a-17ad-57f4-b051-1a12768e1a39",
+                      "rel": "reference",
+                      "text": "EVD-004"
+                    },
+                    {
+                      "href": "#ddf85b6f-74b0-50b4-9737-d27c43a14aad",
+                      "rel": "reference",
+                      "text": "EVD-007"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "30b7f228-de59-5b2d-b712-4804f6038f08",
+                  "uuid": "a04130fd-32ba-52dc-b7dc-9fd60dc1beaa",
+                  "description": "Single assignment, scope = one secret.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "c0977604-f72d-5e03-b918-a6f6dd99883b",
+                  "uuid": "83079cdb-1d0e-535e-b69b-c566ac3d5fdc",
+                  "description": "Arc identity has the same single secret-scoped assignment; token challenge file readable by root and himds only.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "eb0ddbd4-5d5b-5afa-991f-68f71c0ce632",
+                  "uuid": "72894b93-b224-5074-9cc8-6dbb0f6c2adc",
+                  "description": "Runs as ztapp with no shell and an empty capability set.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: 02-verify.sh C1-C2; test_workload_role_is_scoped_to_a_single_secret"
+        },
+        {
+          "uuid": "0cb75b77-791f-5f18-94ab-32e517e8c09a",
+          "control-id": "ac-6.1",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T04",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T15",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#0448315a-17ad-57f4-b051-1a12768e1a39",
+              "rel": "reference",
+              "text": "EVD-004"
+            },
+            {
+              "href": "#143b09da-9722-5d13-9d64-ac1edaedeb6b",
+              "rel": "reference",
+              "text": "EVD-010"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-owner"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ac-6.1_smt",
+              "uuid": "556a8a72-f983-5eff-9ae9-3c746f7c0b08",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "eb8bfa43-f0a3-5dd0-b3f7-0df3a2413e76",
+                  "description": "Access to security functions is limited per identity. The System Administrator's daily data-plane role is Key Vault Secrets Officer on vault sc500kv<suffix> only (adminSecretsOfficer). The pipeline service principal holds Contributor and Role Based Access Control Administrator on rg-sc500-iam-zt-lab; the RBAC Administrator assignment carries an ABAC condition that allows roleAssignments write and delete only for role definition 4633458b-17de-408a-b874-0445c86b69e6 (Key Vault Secrets User). The administrator also holds subscription Owner, which is tracked as RISK-05.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-owner"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#0448315a-17ad-57f4-b051-1a12768e1a39",
+                      "rel": "reference",
+                      "text": "EVD-004"
+                    },
+                    {
+                      "href": "#143b09da-9722-5d13-9d64-ac1edaedeb6b",
+                      "rel": "reference",
+                      "text": "EVD-010"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "1ee2257b-47e7-5574-920e-1613e9044198",
+                  "uuid": "bbbeab46-e6ba-555e-b9e4-e8382de16872",
+                  "description": "ABAC condition recorded in EVD-010b.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "b95a3b3b-150b-5a53-8fb7-a54fa4d9c1f7",
+                  "uuid": "11409191-dd07-5ede-a117-dca6b7a7cfaf",
+                  "description": "Secrets Officer assignment scoped to the vault (EVD-004b).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: test_admin_role_is_vault_scoped_and_optional; 05-oidc-github.sh"
+        },
+        {
+          "uuid": "55e79ee8-4551-5711-9c3c-f377351362fd",
+          "control-id": "ac-6.9",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "shared",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T04",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T07",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#03cd1439-a805-53fd-b0ed-b4323b1952d3",
+              "rel": "reference",
+              "text": "EVD-006"
+            },
+            {
+              "href": "#1a61c3cf-fa68-5fe5-9437-c408a843cbfb",
+              "rel": "reference",
+              "text": "EVD-009"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "isso"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ac-6.9_smt",
+              "uuid": "9c236f4e-5c00-5bba-8d2d-d2feee81040c",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "5891fb52-782a-561b-8e6a-02ecb6ab3f97",
+                  "description": "Privileged control-plane operations are recorded in the Azure Activity Log (platform) and exported to sc500-law-<suffix> by diagnostic setting sc500-activity-to-law. Activity-log alerts notify on Microsoft.Authorization/roleAssignments/write and /delete. queries/rbac-changes.kql lists role assignment changes with caller, IP and scope.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "isso"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#03cd1439-a805-53fd-b0ed-b4323b1952d3",
+                      "rel": "reference",
+                      "text": "EVD-006"
+                    },
+                    {
+                      "href": "#1a61c3cf-fa68-5fe5-9437-c408a843cbfb",
+                      "rel": "reference",
+                      "text": "EVD-009"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "5f6e8a3c-a06f-578f-ac39-2d2bad0eb657",
+                  "uuid": "c2b065f4-2642-5b68-bf98-7ef500f097fe",
+                  "description": "Administrative, Security, Policy, Alert categories exported.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "0b608a2f-ab2c-52da-9f19-89a5b0d4483e",
+                  "uuid": "e045e363-7e07-5e9f-acff-1c0d5ab3d4e3",
+                  "description": "Alerts on role assignment write and delete.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "915be486-a01d-54be-a7b0-d89f128a88d0",
+                  "uuid": "ff742c23-6678-5ad0-802a-bb51febf48cf",
+                  "description": "Activity Log generation is inherited.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "props": [
+                    {
+                      "name": "provided-by-provider",
+                      "value": "true",
+                      "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: rbac-changes.kql; test_tamper_alerts_cover_escalation_destruction_and_blinding"
+        },
+        {
+          "uuid": "66a9e70e-7622-50d8-857a-6546f3296c6a",
+          "control-id": "ac-6.10",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T03",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T06",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#ddf85b6f-74b0-50b4-9737-d27c43a14aad",
+              "rel": "reference",
+              "text": "EVD-007"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ac-6.10_smt",
+              "uuid": "8f382eaa-0c5f-5983-975a-faa047040052",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "a0372a94-5148-5fe5-ae94-1777a415e99a",
+                  "description": "Non-privileged workload identities cannot list, write or delete secrets, read the resource group, create role assignments or read the directory, because they hold no role granting those actions. This was tested from zt-app-01 with the Arc identity token: list_secrets, write_secret, delete_secret 403; arm_read_rg and arm_escalate_owner 403 AuthorizationFailed; graph_list_users 403; arm_list_rgs 200 with zero items (ARM filters list results).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#ddf85b6f-74b0-50b4-9737-d27c43a14aad",
+                      "rel": "reference",
+                      "text": "EVD-007"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "c0977604-f72d-5e03-b918-a6f6dd99883b",
+                  "uuid": "79904628-6662-538d-9b0f-33f854102bed",
+                  "description": "Probes run with scripts/vm/probe.sh (EVD-013b).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "7c01550c-fb8b-5734-9320-2b395bed3f96",
+                  "uuid": "dd673d84-5686-5773-b5eb-631b7f307012",
+                  "description": "Same probes via 02-verify.sh C8 are planned once the Azure VM is deployed.",
+                  "implementation-status": {
+                    "state": "planned"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: probes list_secrets write_secret delete_secret arm_list_rgs graph_list_users all denied"
+        },
+        {
+          "uuid": "e76206c9-f852-5120-85ce-d196ddea7a5d",
+          "control-id": "ac-7",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T11",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#169d5e1c-88ec-507b-a926-f6e3b14594b8",
+              "rel": "reference",
+              "text": "EVD-013"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ac-7_smt",
+              "uuid": "b2cf9369-d44d-57bb-99e8-e165cac7b8b7",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "786055fa-bc25-5efd-8e86-f156b7116d46",
+                  "description": "On zt-app-01, fail2ban bans a source address after 3 failed SSH attempts (lab ban time 2 minutes) and sshd offers no password authentication (key-only, MaxAuthTries 3). Configured by local-lab/cloud-init/user-data.yaml. Azure sign-in lockout for the administrator is provided by Entra ID smart lockout (inherited).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#169d5e1c-88ec-507b-a926-f6e3b14594b8",
+                      "rel": "reference",
+                      "text": "EVD-013"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "c0977604-f72d-5e03-b918-a6f6dd99883b",
+                  "uuid": "aa28c17b-4d00-5010-8f3b-27ca6838fd91",
+                  "description": "fail2ban sshd jail; sshd_config.d/10-zt-hardening.conf.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "60e01a6d-7f2e-5797-a8ab-fd78dfc8c47f",
+                  "uuid": "c6277fba-967f-5951-a7cb-f498f525e446",
+                  "description": "Smart lockout (inherited, not separately tested).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "props": [
+                    {
+                      "name": "provided-by-provider",
+                      "value": "true",
+                      "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: attacks/run-attacks.sh a06"
+        },
+        {
+          "uuid": "247223c5-a9ce-50ee-98af-9673fb793b3d",
+          "control-id": "au-1",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "package",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#98ed0314-de83-5392-9822-ed44348620ad",
+              "rel": "reference",
+              "text": "PKG-POL"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-owner"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "au-1_smt",
+              "uuid": "de39d416-2013-5059-9344-95e5cb3daef2",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "8c44e9c1-79e0-5f5b-97ad-ef40d2d7ad25",
+                  "description": "The Audit and Accountability policy (policies/audit-and-accountability-policy.md) defines event types, retention, review cadence and protection of audit records. Procedures are queries/*.kql and scripts/04-evidence.sh. Partial for the same reason as AC-1: no formal approval.",
+                  "implementation-status": {
+                    "state": "partial"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-owner"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#98ed0314-de83-5392-9822-ed44348620ad",
+                      "rel": "reference",
+                      "text": "PKG-POL"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "093be83c-6c90-5026-9c2f-c7d97b0cd401",
+                  "uuid": "6039ab3c-f253-5581-8437-55e3ba3e92dd",
+                  "description": "Audit and Accountability policy, version 1.0.",
+                  "implementation-status": {
+                    "state": "partial"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: Examine policy"
+        },
+        {
+          "uuid": "28dc5d79-98f2-52d5-b5fa-2bb931efde2e",
+          "control-id": "au-2",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T08",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#03cd1439-a805-53fd-b0ed-b4323b1952d3",
+              "rel": "reference",
+              "text": "EVD-006"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "isso"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "au-2_smt",
+              "uuid": "2fad7585-bac1-504a-8404-0dda5b62c066",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "613dfb4a-364f-5d65-b2d1-345ee2d6c6a8",
+                  "description": "Logged event types: Key Vault AuditEvent (every data-plane operation with caller object ID, app ID, IP and result) via diagnostic setting kv-audit-to-law; Activity Log categories Administrative, Security, Policy and Alert; on zt-app-01, auditd rules for identity files, sudoers changes and denied access to the Arc token directory (key access_denied). Event types were selected from the threat model: secret reads (T08), denials (T03), privilege changes (T04), logging changes (T07).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "isso"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#03cd1439-a805-53fd-b0ed-b4323b1952d3",
+                      "rel": "reference",
+                      "text": "EVD-006"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "ffceeb82-226b-5d37-9ea3-bb03a9c954d8",
+                  "uuid": "ada6e5cb-e5a3-5225-a066-8c206629be25",
+                  "description": "kv-audit-to-law enables category AuditEvent.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "c0977604-f72d-5e03-b918-a6f6dd99883b",
+                  "uuid": "e858a9e9-918c-5558-908a-44d5816d17b0",
+                  "description": "auditd rules from cloud-init.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: 02-verify.sh C5; test_key_vault_audit_logs_go_to_log_analytics"
+        },
+        {
+          "uuid": "67e3acda-4807-57e0-9488-c7569d664ef9",
+          "control-id": "au-6",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T02",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T08",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#1a61c3cf-fa68-5fe5-9437-c408a843cbfb",
+              "rel": "reference",
+              "text": "EVD-009"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "isso"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "au-6_smt",
+              "uuid": "b13b28a4-543c-579c-87f0-bc136abd9660",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "ea20fb1d-e3cb-5fc8-897b-bd8664c2e013",
+                  "description": "The ISSO reviews audit records with six KQL queries in queries/: kv-secret-reads-by-identity.kql, kv-denied-access.kql, kv-access-from-unexpected-network.kql, rbac-changes.kql, logging-and-vault-tampering.kql, policy-noncompliance.kql. scripts/04-evidence.sh runs all six against the workspace and stores redacted results. Review cadence is set in the Audit and Accountability policy.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "isso"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#1a61c3cf-fa68-5fe5-9437-c408a843cbfb",
+                      "rel": "reference",
+                      "text": "EVD-009"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "ffceeb82-226b-5d37-9ea3-bb03a9c954d8",
+                  "uuid": "18f220c1-cc2d-5269-9591-6146b1bc89a3",
+                  "description": "Queries run against sc500-law-<suffix>.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "e3d3abec-d0b4-5055-8a81-903e27e4eab1",
+                  "uuid": "e0cb3cfe-58a4-5163-950a-b94876ce7f97",
+                  "description": "04-evidence.sh executes queries/*.kql.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: 04-evidence.sh runs queries/*.kql"
+        },
+        {
+          "uuid": "14749282-e4c6-5656-8b73-6a23d5cc938e",
+          "control-id": "au-9",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "shared",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T07",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#03cd1439-a805-53fd-b0ed-b4323b1952d3",
+              "rel": "reference",
+              "text": "EVD-006"
+            },
+            {
+              "href": "#1a61c3cf-fa68-5fe5-9437-c408a843cbfb",
+              "rel": "reference",
+              "text": "EVD-009"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "isso"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "au-9_smt",
+              "uuid": "2eb39eea-ad4d-5227-8bad-09eadad38ea5",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "c38c896f-10b7-5561-a9f8-41bcc7903f41",
+                  "description": "Audit records are stored in workspace sc500-law-<suffix>, on which neither workload identity holds any role. Deletion of diagnostic settings raises an activity-log alert (Microsoft.Insights/diagnosticSettings/delete), and logging-and-vault-tampering.kql lists diagnostic-setting and vault write/delete operations. The platform retains the Activity Log for 90 days independent of the export (inherited).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "isso"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#03cd1439-a805-53fd-b0ed-b4323b1952d3",
+                      "rel": "reference",
+                      "text": "EVD-006"
+                    },
+                    {
+                      "href": "#1a61c3cf-fa68-5fe5-9437-c408a843cbfb",
+                      "rel": "reference",
+                      "text": "EVD-009"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "ffceeb82-226b-5d37-9ea3-bb03a9c954d8",
+                  "uuid": "b744f64d-79fe-524a-93a7-ea656b17a493",
+                  "description": "No workload role on the workspace.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "0b608a2f-ab2c-52da-9f19-89a5b0d4483e",
+                  "uuid": "1b3eb463-4ced-5548-8a63-41c2c0e8b392",
+                  "description": "Alert on diagnosticSettings/delete.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "915be486-a01d-54be-a7b0-d89f128a88d0",
+                  "uuid": "1a592fd5-6c2e-5c8d-847d-2c4a5afae900",
+                  "description": "Activity Log retention and storage integrity.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "props": [
+                    {
+                      "name": "provided-by-provider",
+                      "value": "true",
+                      "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: logging-and-vault-tampering.kql"
+        },
+        {
+          "uuid": "8bce0ef5-8abc-5708-be4c-2c004c709f63",
+          "control-id": "au-11",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "shared",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "package",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#ccb7e587-9905-532d-933c-e6d451247355",
+              "rel": "reference",
+              "text": "EVD-001"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "isso"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "au-11_smt",
+              "uuid": "dff25817-6fee-531c-bf49-a86bf19bc1e5",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "2161a0f7-6079-5f34-84bc-1c2d31acd688",
+                  "description": "Workspace sc500-law-<suffix> retains records for 30 days (retentionInDays: 30 in infra/main.bicep). The Azure Activity Log is retained by the platform for 90 days. Evidence extracts are kept indefinitely in the lab repository under evidence/<date>/ with SHA-256 hashes. Not listed in the lab control-mapping.csv; added here because the setting exists in the Bicep baseline.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "isso"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#ccb7e587-9905-532d-933c-e6d451247355",
+                      "rel": "reference",
+                      "text": "EVD-001"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "ffceeb82-226b-5d37-9ea3-bb03a9c954d8",
+                  "uuid": "fcb4a7ac-1087-51f2-a310-9d9ed717a951",
+                  "description": "retentionInDays 30.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "915be486-a01d-54be-a7b0-d89f128a88d0",
+                  "uuid": "f6143f66-8b25-5933-83ef-3debfde85705",
+                  "description": "Activity Log 90-day retention (inherited).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "props": [
+                    {
+                      "name": "provided-by-provider",
+                      "value": "true",
+                      "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: Examine infra/main.bicep and workspace properties"
+        },
+        {
+          "uuid": "51a35a2b-bc52-528e-9378-58f8661d2c09",
+          "control-id": "au-12",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "shared",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T08",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T16",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#03cd1439-a805-53fd-b0ed-b4323b1952d3",
+              "rel": "reference",
+              "text": "EVD-006"
+            },
+            {
+              "href": "#169d5e1c-88ec-507b-a926-f6e3b14594b8",
+              "rel": "reference",
+              "text": "EVD-013"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "au-12_smt",
+              "uuid": "7631ac84-eb58-5db1-986c-0568d1643004",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "d09fd3c6-fa76-550d-9571-076682035cdf",
+                  "description": "Audit generation is deployed as code: diagnostic setting kv-audit-to-law on the vault (infra/main.bicep) and sc500-activity-to-law on the subscription (infra/activity-log.bicep). On zt-app-01, auditd generates records for denied access to Arc key files and sudoers changes (cloud-init). Record generation by Key Vault and ARM is performed by the platform.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#03cd1439-a805-53fd-b0ed-b4323b1952d3",
+                      "rel": "reference",
+                      "text": "EVD-006"
+                    },
+                    {
+                      "href": "#169d5e1c-88ec-507b-a926-f6e3b14594b8",
+                      "rel": "reference",
+                      "text": "EVD-013"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "ffceeb82-226b-5d37-9ea3-bb03a9c954d8",
+                  "uuid": "01b136dc-f595-533b-b1b5-e0f5a2882fda",
+                  "description": "Vault diagnostic setting.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "5f6e8a3c-a06f-578f-ac39-2d2bad0eb657",
+                  "uuid": "6f3fd1e6-526c-585a-8636-4c6d7049f390",
+                  "description": "Subscription diagnostic setting.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "c0977604-f72d-5e03-b918-a6f6dd99883b",
+                  "uuid": "1330607f-2e1c-5b1c-8844-ddc4a7c7da4a",
+                  "description": "auditd.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: 02-verify.sh C5; attacks a07"
+        },
+        {
+          "uuid": "2f6a91a0-53a5-5d8a-8959-8f9a5b1c1c3c",
+          "control-id": "ca-5",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "package",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#fa716ef1-9858-5b70-85fe-4a6a97267983",
+              "rel": "reference",
+              "text": "PKG-POAM"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "isso"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ca-5_smt",
+              "uuid": "33e2ea09-290a-542d-b9cf-ef6e247b43b3",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "8575d8ef-d7f3-56af-bda7-c5c777d6c000",
+                  "description": "poam/POAM.csv tracks each weakness from the threat model residual risk register and from the assessment in assessment/SAP-and-SAR.md, with control, risk rating, milestones, scheduled completion and status. The ISSO updates it monthly and whenever an assessment or finding changes a row.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "isso"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#fa716ef1-9858-5b70-85fe-4a6a97267983",
+                      "rel": "reference",
+                      "text": "PKG-POAM"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "a57a423e-026d-54f7-bc22-08f49290d9dd",
+                  "uuid": "bb9af861-6207-517b-9f6d-800ef3a33823",
+                  "description": "POA&M v1.0.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: Examine POA&M; CI consistency check"
+        },
+        {
+          "uuid": "ff114d66-1ffa-5875-bc27-50d06433bc85",
+          "control-id": "ca-7",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "shared",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T14",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#cfa69e2c-f3ac-5100-9e1e-23b18ecad194",
+              "rel": "reference",
+              "text": "EVD-008"
+            },
+            {
+              "href": "#a9119ae9-a658-5e86-b99a-09748d50465a",
+              "rel": "reference",
+              "text": "EVD-003"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "isso"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ca-7_smt",
+              "uuid": "f674f3c5-7e41-5dc0-b75f-33f0dc97686c",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "a8184b49-88ef-535c-af10-07d36d49a488",
+                  "description": "Configuration is monitored continuously by ten audit-effect Azure Policy assignments (zt-*) and the default Microsoft cloud security benchmark assignment from Defender for Cloud. Code is checked on every push by .github/workflows/ci.yml. The policy engine and Defender CSPM are provider services (inherited); the assignments and their review are system-specific. Continuous evidence for these controls is produced by the sibling project control-evidence-engine.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "isso"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#cfa69e2c-f3ac-5100-9e1e-23b18ecad194",
+                      "rel": "reference",
+                      "text": "EVD-008"
+                    },
+                    {
+                      "href": "#a9119ae9-a658-5e86-b99a-09748d50465a",
+                      "rel": "reference",
+                      "text": "EVD-003"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "3fb521f0-17e4-581c-86a7-1920c02f97ed",
+                  "uuid": "700eefc3-ad70-55ba-9d53-a88af3104317",
+                  "description": "zt-* assignments and MCSB.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "0d36f555-1216-53d0-9e6b-81236b573b85",
+                  "uuid": "c30b3de5-3afb-50c6-afb6-698a263c9767",
+                  "description": "CI on push and pull request.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: 03-policy.sh report; GitHub Actions ci.yml"
+        },
+        {
+          "uuid": "2409bb44-d4e7-56c5-bcbb-14213f71bebd",
+          "control-id": "cm-1",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "package",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#98ed0314-de83-5392-9822-ed44348620ad",
+              "rel": "reference",
+              "text": "PKG-POL"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-owner"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "cm-1_smt",
+              "uuid": "88632e86-5bae-5610-b886-54ac05497114",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "e741b4aa-5e7b-5217-88b2-17a74a7c9031",
+                  "description": "The Configuration Management policy (policies/configuration-management-policy.md) defines the baseline, change control, settings monitoring and least functionality requirements. Procedures are scripts/01-deploy.sh (what-if then deploy), the deploy-lab workflow and scripts/03-policy.sh. Partial: no formal approval.",
+                  "implementation-status": {
+                    "state": "partial"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-owner"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#98ed0314-de83-5392-9822-ed44348620ad",
+                      "rel": "reference",
+                      "text": "PKG-POL"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "093be83c-6c90-5026-9c2f-c7d97b0cd401",
+                  "uuid": "464c4963-de9b-5461-89a3-4e2bea6f5049",
+                  "description": "Configuration Management policy, version 1.0.",
+                  "implementation-status": {
+                    "state": "partial"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: Examine policy"
+        },
+        {
+          "uuid": "324a0f90-94c8-526d-850e-b8dd4f5d17cd",
+          "control-id": "cm-2",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T14",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#ccb7e587-9905-532d-933c-e6d451247355",
+              "rel": "reference",
+              "text": "EVD-001"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "cm-2_smt",
+              "uuid": "6b28a9d9-8c1e-58f1-aa3a-d02730c16609",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "77eb5c53-8320-5b10-a930-1762063b0f74",
+                  "description": "infra/main.bicep and infra/activity-log.bicep are the baseline configuration for all Azure resources; local-lab/cloud-init/user-data.yaml is the baseline for zt-app-01. The Azure baseline is compiled and linted in CI with bicepconfig.json raising security rules to errors, and every deployment runs what-if first. The baseline version is the git commit of the lab repository.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#ccb7e587-9905-532d-933c-e6d451247355",
+                      "rel": "reference",
+                      "text": "EVD-001"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "e3d3abec-d0b4-5055-8a81-903e27e4eab1",
+                  "uuid": "ae33227f-f2ae-52e6-ae04-0323208a7584",
+                  "description": "Bicep templates and bicepconfig.json.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "c0977604-f72d-5e03-b918-a6f6dd99883b",
+                  "uuid": "728ec323-e8eb-5516-ae61-f45efb029957",
+                  "description": "cloud-init user-data.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "0d36f555-1216-53d0-9e6b-81236b573b85",
+                  "uuid": "be234bf1-0147-5f9e-9653-878e5bce1abf",
+                  "description": "Bicep build and lint job.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: CI bicep build and lint; 01-deploy.sh what-if"
+        },
+        {
+          "uuid": "9a3455c7-ffcf-570a-b641-a6d3361f16e0",
+          "control-id": "cm-3",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "package",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T10",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T14",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#143b09da-9722-5d13-9d64-ac1edaedeb6b",
+              "rel": "reference",
+              "text": "EVD-010"
+            },
+            {
+              "href": "#e9503489-c0ae-5fef-b9a6-a77e8e2cc76e",
+              "rel": "reference",
+              "text": "EVD-002"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "change-approver"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "cm-3_smt",
+              "uuid": "9d220079-668f-51d9-90cb-113355de7616",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "298d8786-7bc2-5020-af25-4c329916000e",
+                  "description": "Changes reach Azure through the deploy-lab workflow, which runs only on workflow_dispatch, waits for approval by the required reviewer on environment lab, and runs az deployment group what-if before az deployment group create. Pull requests cannot deploy: CI runs with contents: read and no id-token permission. Not listed in the lab control-mapping.csv; added because the mechanism is implemented and evidenced (EVD-010d shows the approval gate).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "change-approver"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#143b09da-9722-5d13-9d64-ac1edaedeb6b",
+                      "rel": "reference",
+                      "text": "EVD-010"
+                    },
+                    {
+                      "href": "#e9503489-c0ae-5fef-b9a6-a77e8e2cc76e",
+                      "rel": "reference",
+                      "text": "EVD-002"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "1ee2257b-47e7-5574-920e-1613e9044198",
+                  "uuid": "263893cc-a7c1-5b43-84bf-f55785a4c72d",
+                  "description": "workflow_dispatch, environment lab, what-if step.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "0d36f555-1216-53d0-9e6b-81236b573b85",
+                  "uuid": "9f61a01e-b933-5b85-a658-6d0e194b917a",
+                  "description": "No Azure access from CI.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: test_deploy_uses_oidc_manual_trigger_and_environment"
+        },
+        {
+          "uuid": "06523b01-9c1a-57b4-a87a-eee2668e0d19",
+          "control-id": "cm-6",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "shared",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T13",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T14",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#cfa69e2c-f3ac-5100-9e1e-23b18ecad194",
+              "rel": "reference",
+              "text": "EVD-008"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "isso"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "cm-6_smt",
+              "uuid": "5efffe4b-5941-5b04-9de7-fb532b92a8ed",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "d8eb989b-aa6b-5221-a4d1-45cdd3d59bb9",
+                  "description": "Required settings are checked by built-in audit policies assigned by scripts/03-policy.sh: RBAC permission model, deletion protection, soft delete, secret expiration, secret content type, Key Vault resource logs, Key Vault firewall, private link, custom RBAC role usage, and periodic update assessment. On zt-app-01 kernel and network sysctls are set by cloud-init (90-zt.conf).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "isso"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#cfa69e2c-f3ac-5100-9e1e-23b18ecad194",
+                      "rel": "reference",
+                      "text": "EVD-008"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "3fb521f0-17e4-581c-86a7-1920c02f97ed",
+                  "uuid": "41c158a0-c5e7-5cf5-bba3-fbda674aa8e7",
+                  "description": "Ten zt-* assignments.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "c0977604-f72d-5e03-b918-a6f6dd99883b",
+                  "uuid": "f8cca3be-b965-56a0-9c45-43008c524f1c",
+                  "description": "Sysctl settings.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: 03-policy.sh"
+        },
+        {
+          "uuid": "e89daabf-ff04-56d7-b012-077400c6550d",
+          "control-id": "cm-7",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T11",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T18",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#3f16266d-313b-5078-bf84-aefedc0a16b0",
+              "rel": "reference",
+              "text": "EVD-005"
+            },
+            {
+              "href": "#169d5e1c-88ec-507b-a926-f6e3b14594b8",
+              "rel": "reference",
+              "text": "EVD-013"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "cm-7_smt",
+              "uuid": "7dbbc501-dc86-5757-99be-4de55e06423b",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "ce96a0a3-739a-5c1e-9c11-c561030c9947",
+                  "description": "Key Vault integrations enabledForDeployment, enabledForTemplateDeployment and enabledForDiskEncryption are false. No public IP is defined anywhere in the template. Arc agent runs in monitor mode, which disables remote extensions, run-command and SSH over Arc. zt-app runs under a systemd sandbox (NoNewPrivileges, empty CapabilityBoundingSet, ProtectSystem strict, SystemCallFilter @system-service). The SSRF-prone fetch endpoint in zt-app is disabled by default.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#3f16266d-313b-5078-bf84-aefedc0a16b0",
+                      "rel": "reference",
+                      "text": "EVD-005"
+                    },
+                    {
+                      "href": "#169d5e1c-88ec-507b-a926-f6e3b14594b8",
+                      "rel": "reference",
+                      "text": "EVD-013"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "b95a3b3b-150b-5a53-8fb7-a54fa4d9c1f7",
+                  "uuid": "ee596e75-cc57-586b-9a1d-01a4e6907bac",
+                  "description": "Integrations disabled (C3).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "c0977604-f72d-5e03-b918-a6f6dd99883b",
+                  "uuid": "ec79d86d-ff12-559c-b253-dd8cc9a1c7fd",
+                  "description": "azcmagent config.mode monitor.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "eb0ddbd4-5d5b-5afa-991f-68f71c0ce632",
+                  "uuid": "bcdb3216-fa95-5ad3-bd53-a0b559f52915",
+                  "description": "systemd sandbox.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: test_key_vault_least_functionality; test_no_public_ip_anywhere; azcmagent config list"
+        },
+        {
+          "uuid": "df953969-72de-55f7-ac84-d8f174278ecf",
+          "control-id": "cp-2",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "package",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T06",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#79c38732-8e46-590d-aae4-c16c4d07aabc",
+              "rel": "reference",
+              "text": "PKG-CP"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-owner"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "cp-2_smt",
+              "uuid": "ead86f8a-1f4c-505e-9963-55d9468e9d7d",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "39c72e45-b9f2-5886-887f-760d5e8cdeba",
+                  "description": "plans/contingency-plan.md documents the business impact analysis, recovery objectives, recovery strategies (soft-delete recovery, redeploy from Bicep, rebuild of zt-app-01 from cloud-init) and roles. Partial: the plan has not been exercised (CP-4).",
+                  "implementation-status": {
+                    "state": "partial"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-owner"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#79c38732-8e46-590d-aae4-c16c4d07aabc",
+                      "rel": "reference",
+                      "text": "PKG-CP"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "a57a423e-026d-54f7-bc22-08f49290d9dd",
+                  "uuid": "ceb8dc98-2dc6-57fc-b1c3-2caac3323fa7",
+                  "description": "Contingency plan v1.0.",
+                  "implementation-status": {
+                    "state": "partial"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: Examine plan"
+        },
+        {
+          "uuid": "6e98220e-1c4b-5485-acb2-137983459607",
+          "control-id": "cp-4",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "package",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T06",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#79c38732-8e46-590d-aae4-c16c4d07aabc",
+              "rel": "reference",
+              "text": "PKG-CP"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "cp-4_smt",
+              "uuid": "b72a17c9-7f74-5d69-aab2-def9304923b9",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "134cbe56-727a-577d-97e6-1f282438be94",
+                  "description": "A restore test procedure is defined in plans/contingency-plan.md section 6 (delete and recover a secret, redeploy from Bicep, verify with 02-verify.sh and the secret hash). It has not yet been executed. Tracked as POAM-012.",
+                  "implementation-status": {
+                    "state": "planned"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#79c38732-8e46-590d-aae4-c16c4d07aabc",
+                      "rel": "reference",
+                      "text": "PKG-CP"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "a57a423e-026d-54f7-bc22-08f49290d9dd",
+                  "uuid": "8d23a069-8693-541d-b8c6-5de3a0c27b05",
+                  "description": "Restore test procedure.",
+                  "implementation-status": {
+                    "state": "planned"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: Execute the restore test"
+        },
+        {
+          "uuid": "95cc46cb-cb51-5fde-b727-3bdca6fd8dae",
+          "control-id": "cp-10",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "shared",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T06",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#3f16266d-313b-5078-bf84-aefedc0a16b0",
+              "rel": "reference",
+              "text": "EVD-005"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "cp-10_smt",
+              "uuid": "48791a3d-ba9d-583f-87e3-0936398021bc",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "95be0f1e-065e-5856-95b9-6f292fb4e234",
+                  "description": "Vault sc500kv<suffix> has soft delete with 7-day retention and purge protection enabled, so a deleted vault or secret can be recovered with az keyvault recover or az keyvault secret recover and cannot be purged within the retention window, including by an Owner. The full Azure baseline can be reconstituted by redeploying infra/main.bicep, which regenerates both secret values. Soft-delete mechanics are provided by the platform.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#3f16266d-313b-5078-bf84-aefedc0a16b0",
+                      "rel": "reference",
+                      "text": "EVD-005"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "b95a3b3b-150b-5a53-8fb7-a54fa4d9c1f7",
+                  "uuid": "fee83b08-79ed-52c5-a81b-1b9c4014d664",
+                  "description": "enableSoftDelete, softDeleteRetentionInDays 7, enablePurgeProtection true.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "e3d3abec-d0b4-5055-8a81-903e27e4eab1",
+                  "uuid": "cda45f72-b0b2-5858-973b-e496f5060745",
+                  "description": "Redeploy reconstitutes the baseline.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: test_key_vault_is_recoverable; 02-verify.sh C3"
+        },
+        {
+          "uuid": "c296b8f7-8e58-515f-b9cd-572d818fad38",
+          "control-id": "ia-2",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "shared",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Partially implemented (no Conditional Access/PIM on free tier)",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T15",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#45138143-8692-58f7-b756-f2be7f2f1fe9",
+              "rel": "reference",
+              "text": "EVD-011"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ia-2_smt",
+              "uuid": "eacea683-1f94-5955-8a22-9966da87b047",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "126070ce-8485-5f29-86e1-074f20c7f3e6",
+                  "description": "The System Administrator signs in to Azure with an Entra ID account; MFA is enforced by Entra ID security defaults (zero Conditional Access policies exist). Enforcement was observed: the first az login was refused with AADSTS50076 and four device-code sign-ins required MFA. On zt-app-01 the administrator authenticates with an SSH key only. Partial: no Conditional Access policy and no Privileged Identity Management, because both need Entra ID P1/P2.",
+                  "implementation-status": {
+                    "state": "partial"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#45138143-8692-58f7-b756-f2be7f2f1fe9",
+                      "rel": "reference",
+                      "text": "EVD-011"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "60e01a6d-7f2e-5797-a8ab-fd78dfc8c47f",
+                  "uuid": "6cab3503-2d0d-5e8b-9447-0d4b06d950b9",
+                  "description": "Security defaults (inherited MFA mechanism).",
+                  "implementation-status": {
+                    "state": "partial"
+                  },
+                  "props": [
+                    {
+                      "name": "provided-by-provider",
+                      "value": "true",
+                      "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "c0977604-f72d-5e03-b918-a6f6dd99883b",
+                  "uuid": "0f985428-4772-5efc-9c48-9534e8b2d5e0",
+                  "description": "Key-only SSH, AllowUsers.",
+                  "implementation-status": {
+                    "state": "partial"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: Manual: Entra admin center screenshot"
+        },
+        {
+          "uuid": "76a80acf-0317-5167-8144-33c8e0784cc2",
+          "control-id": "ia-4",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T03",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#0448315a-17ad-57f4-b051-1a12768e1a39",
+              "rel": "reference",
+              "text": "EVD-004"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ia-4_smt",
+              "uuid": "4fcbf70c-d300-51c3-83bc-20dc93d4ccbf",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "54575f8d-969a-598e-a380-6e635e4442d6",
+                  "description": "Resource identifiers are unique per deployment through the suffix parameter (instance of 2026-10-28: zt1028182). Each workload is identified by its own principal ID; identifiers are never shared between the workload, the administrator and the pipeline.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#0448315a-17ad-57f4-b051-1a12768e1a39",
+                      "rel": "reference",
+                      "text": "EVD-004"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "e3d3abec-d0b4-5055-8a81-903e27e4eab1",
+                  "uuid": "687ae7df-0d88-5cf0-af36-ed9d6b52fb33",
+                  "description": "Names built from suffix in infra/main.bicep.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "30b7f228-de59-5b2d-b712-4804f6038f08",
+                  "uuid": "a8e85aba-9448-5de0-a7e2-b106bca455d2",
+                  "description": "Distinct principal ID.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: 02-verify.sh C1"
+        },
+        {
+          "uuid": "1e69f04f-9287-5045-9302-419c9127a394",
+          "control-id": "ia-5",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "shared",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T01",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T09",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T13",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#e9503489-c0ae-5fef-b9a6-a77e8e2cc76e",
+              "rel": "reference",
+              "text": "EVD-002"
+            },
+            {
+              "href": "#143b09da-9722-5d13-9d64-ac1edaedeb6b",
+              "rel": "reference",
+              "text": "EVD-010"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ia-5_smt",
+              "uuid": "b29596af-b4af-5c98-bb52-6664b3226368",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "60375a90-a63c-5abc-9937-4b3ad44727d5",
+                  "description": "No static credential exists for any non-person identity. Managed identity and Arc tokens are issued and rotated by the platform. The pipeline signs in with OIDC federation bound to subject repo:<owner>@<id>/<repo>@<id>:environment:lab; its application has zero client secrets. Secrets in the vault expire 90 days after deployment, and every deployment generates new values (secure parameters defaulting to newGuid()).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#e9503489-c0ae-5fef-b9a6-a77e8e2cc76e",
+                      "rel": "reference",
+                      "text": "EVD-002"
+                    },
+                    {
+                      "href": "#143b09da-9722-5d13-9d64-ac1edaedeb6b",
+                      "rel": "reference",
+                      "text": "EVD-010"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "1ee2257b-47e7-5574-920e-1613e9044198",
+                  "uuid": "ba7b832b-d309-5030-9eee-3743156970a3",
+                  "description": "Federated credential github-lab-environment; client secret list empty (EVD-010c).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "b95a3b3b-150b-5a53-8fb7-a54fa4d9c1f7",
+                  "uuid": "d0958550-5838-5f7f-976a-bab9577d1486",
+                  "description": "exp attribute on both secrets.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "915be486-a01d-54be-a7b0-d89f128a88d0",
+                  "uuid": "bbce8e44-d713-54bd-81d3-2085ea4f1ff4",
+                  "description": "Token issuance and rotation (inherited).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "props": [
+                    {
+                      "name": "provided-by-provider",
+                      "value": "true",
+                      "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: test_secrets_expire_and_have_content_type; 05-oidc-github.sh credential check"
+        },
+        {
+          "uuid": "bab37a93-271c-534e-bbcb-b621cdda4b8f",
+          "control-id": "ia-5.7",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T01",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#a9119ae9-a658-5e86-b99a-09748d50465a",
+              "rel": "reference",
+              "text": "EVD-003"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ia-5.7_smt",
+              "uuid": "bf0a3ff5-43d8-5c9d-acde-05d95369c0a8",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "8c6fd260-2caa-549d-85a4-fbe355a537b7",
+                  "description": "Secret values are generated as @secure() parameters inside the deployment and are never written to the repository, parameter files or logs. Gitleaks scans full git history on every push and tests/test_repo_hygiene.py fails the build on credential patterns.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#a9119ae9-a658-5e86-b99a-09748d50465a",
+                      "rel": "reference",
+                      "text": "EVD-003"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "0d36f555-1216-53d0-9e6b-81236b573b85",
+                  "uuid": "624748cd-e299-5438-b737-54fcdccce67d",
+                  "description": "Gitleaks job and hygiene tests.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "e3d3abec-d0b4-5055-8a81-903e27e4eab1",
+                  "uuid": "e9ff5bec-3461-56b6-9592-9e236307c977",
+                  "description": "Secure parameters.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: test_no_credentials_in_repository; CI Gitleaks"
+        },
+        {
+          "uuid": "cd1f9158-ed27-56a9-808f-f6ec7283f67a",
+          "control-id": "ia-9",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "shared",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T01",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T02",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T16",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#ddf85b6f-74b0-50b4-9737-d27c43a14aad",
+              "rel": "reference",
+              "text": "EVD-007"
+            },
+            {
+              "href": "#169d5e1c-88ec-507b-a926-f6e3b14594b8",
+              "rel": "reference",
+              "text": "EVD-013"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ia-9_smt",
+              "uuid": "fd7dd32d-a4be-506d-879a-ee3ea4f46c33",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "bb553de9-128a-5d5b-a2d2-f196215b9c8b",
+                  "description": "Services authenticate with platform identities. zt-app on zt-app-01 obtains tokens from the local Arc endpoint (HIMDS, localhost:40342) through a challenge-response: a 401 response names a key file readable only by root and group himds, and the token request must present its content. The optional Azure VM uses IMDS for sc500-mi-<suffix>.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#ddf85b6f-74b0-50b4-9737-d27c43a14aad",
+                      "rel": "reference",
+                      "text": "EVD-007"
+                    },
+                    {
+                      "href": "#169d5e1c-88ec-507b-a926-f6e3b14594b8",
+                      "rel": "reference",
+                      "text": "EVD-013"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "c0977604-f72d-5e03-b918-a6f6dd99883b",
+                  "uuid": "3faa3720-0cd9-5be8-8abf-996c17a73465",
+                  "description": "HIMDS challenge-response.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "eb0ddbd4-5d5b-5afa-991f-68f71c0ce632",
+                  "uuid": "e93a36b9-38f3-584d-adfa-f5c90231ed64",
+                  "description": "Token request implemented in zt_app.py.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "7c01550c-fb8b-5734-9320-2b395bed3f96",
+                  "uuid": "d5f7f486-3303-5e50-a59f-beceed70e4b2",
+                  "description": "IMDS path (planned).",
+                  "implementation-status": {
+                    "state": "planned"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: probe imds_token=200 read_app_secret=200; attacks a04"
+        },
+        {
+          "uuid": "bc40d7ef-f4bb-5e9b-8a5c-de278b75dc89",
+          "control-id": "ir-4",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Documented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T02",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T04",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T07",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#1a61c3cf-fa68-5fe5-9437-c408a843cbfb",
+              "rel": "reference",
+              "text": "EVD-009"
+            },
+            {
+              "href": "#59794f54-4695-5636-b88e-b5f294856b88",
+              "rel": "reference",
+              "text": "PKG-IRP"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "incident-response-lead"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ir-4_smt",
+              "uuid": "8324f695-db85-5c92-9b82-e42a1f718c64",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "4a1011e3-51dd-5240-a30b-511d94561871",
+                  "description": "Incident handling follows plans/incident-response-plan.md and the lab runbook docs/incident-runbook.md, which cover suspected token theft, unexpected role assignment, diagnostic-setting deletion and vault deletion. Detection inputs are the activity-log alerts and the KQL queries. Partial: the tabletop exercise has not been run.",
+                  "implementation-status": {
+                    "state": "partial"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "incident-response-lead"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#1a61c3cf-fa68-5fe5-9437-c408a843cbfb",
+                      "rel": "reference",
+                      "text": "EVD-009"
+                    },
+                    {
+                      "href": "#59794f54-4695-5636-b88e-b5f294856b88",
+                      "rel": "reference",
+                      "text": "PKG-IRP"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "a57a423e-026d-54f7-bc22-08f49290d9dd",
+                  "uuid": "df71975f-d2e8-57e1-ae6b-2c6b8bc7e162",
+                  "description": "IR plan with Key Vault exfiltration playbook.",
+                  "implementation-status": {
+                    "state": "partial"
+                  }
+                },
+                {
+                  "component-uuid": "0b608a2f-ab2c-52da-9f19-89a5b0d4483e",
+                  "uuid": "db4bf5ee-77a0-5a6e-ba41-59ff0bbe946d",
+                  "description": "Alert notifications start the process.",
+                  "implementation-status": {
+                    "state": "partial"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: docs/incident-runbook.md tabletop"
+        },
+        {
+          "uuid": "1b770ed2-6c60-5d8f-9161-de05fa01e7aa",
+          "control-id": "ir-8",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "package",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#59794f54-4695-5636-b88e-b5f294856b88",
+              "rel": "reference",
+              "text": "PKG-IRP"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "incident-response-lead"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ir-8_smt",
+              "uuid": "e719d129-fc66-5ab6-a2b9-20eb2129ada1",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "61e58d6a-b36d-5606-bf55-03132b97c5aa",
+                  "description": "plans/incident-response-plan.md defines scope, roles, severity levels, phases, communication and a playbook for a Key Vault secret exfiltration attempt. Partial: not yet tested or approved.",
+                  "implementation-status": {
+                    "state": "partial"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "incident-response-lead"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#59794f54-4695-5636-b88e-b5f294856b88",
+                      "rel": "reference",
+                      "text": "PKG-IRP"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "a57a423e-026d-54f7-bc22-08f49290d9dd",
+                  "uuid": "48b5b89e-e02e-5dc7-b459-86d7c5d20e79",
+                  "description": "IR plan v1.0.",
+                  "implementation-status": {
+                    "state": "partial"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: Examine plan"
+        },
+        {
+          "uuid": "697f5152-de24-5203-be34-5445d2558104",
+          "control-id": "pl-2",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "package",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#ea13a1fe-26a9-511e-b1fe-84be6973de65",
+              "rel": "reference",
+              "text": "PKG-SSP"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "isso"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "pl-2_smt",
+              "uuid": "3cccd29a-fc84-50f3-835d-96daa8dac7f4",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "46883c04-ff79-5cb6-8189-c00ee7cd1b58",
+                  "description": "This SSP (ssp/SSP.md, rendered to OSCAL in oscal/ssp.json) describes the boundary, categorization, components, data flows and control implementations, and is regenerated from data/controls.json. CI fails if the OSCAL file is stale. Partial: not reviewed or approved by an Authorizing Official.",
+                  "implementation-status": {
+                    "state": "partial"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "isso"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#ea13a1fe-26a9-511e-b1fe-84be6973de65",
+                      "rel": "reference",
+                      "text": "PKG-SSP"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "a57a423e-026d-54f7-bc22-08f49290d9dd",
+                  "uuid": "8383fad9-5381-522b-8dab-287d2d0b162b",
+                  "description": "SSP v1.0.",
+                  "implementation-status": {
+                    "state": "partial"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: tools/check_oscal.py; tools/check_consistency.py"
+        },
+        {
+          "uuid": "1021bc7a-79e2-562b-b8c9-f4ca04bf5dff",
+          "control-id": "ra-3",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T01",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T15",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#e9503489-c0ae-5fef-b9a6-a77e8e2cc76e",
+              "rel": "reference",
+              "text": "EVD-002"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "isso"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ra-3_smt",
+              "uuid": "620c1216-c5aa-5e24-96d5-b6b2d4979afa",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "c9a2ec50-72e8-52e5-8e14-3a8a96b1b2d0",
+                  "description": "threat-model.md is the risk assessment: STRIDE per element over a data-flow diagram, likelihood and impact scored 1-3 before and after controls, threats T01-T18 mapped to ATT&CK, and a residual risk register RISK-01 to RISK-09. tests/test_traceability.py fails the build if a threat has no control. risk/risk-register.csv in this package restates the risks in cause, event, consequence form.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "isso"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#e9503489-c0ae-5fef-b9a6-a77e8e2cc76e",
+                      "rel": "reference",
+                      "text": "EVD-002"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "0d36f555-1216-53d0-9e6b-81236b573b85",
+                  "uuid": "ab736971-e1a5-5d0e-b8ec-d343043b91cf",
+                  "description": "Traceability tests.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "a57a423e-026d-54f7-bc22-08f49290d9dd",
+                  "uuid": "88b23ba3-6f52-59e6-8066-43ea19f4d8cd",
+                  "description": "risk/risk-register.csv.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: threat-model.md; test_traceability.py"
+        },
+        {
+          "uuid": "8016ade6-5f26-5ee8-b060-e20fda01f91c",
+          "control-id": "ra-5",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "shared",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T14",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#a9119ae9-a658-5e86-b99a-09748d50465a",
+              "rel": "reference",
+              "text": "EVD-003"
+            },
+            {
+              "href": "#d492d851-be72-5c70-9ec4-58ec839cf944",
+              "rel": "reference",
+              "text": "EVD-012"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "isso"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ra-5_smt",
+              "uuid": "72f76542-b480-50f7-845a-f16bd3a1760d",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "0fda7609-83fc-5121-809b-33685ca86c9d",
+                  "description": "Checkov scans the compiled ARM template in CI and uploads SARIF to the repository Security tab; four checks are skipped with written justification in .checkov.yaml, each tied to a residual risk. Defender for Cloud foundational CSPM assesses the resource group against the Microsoft cloud security benchmark. No host vulnerability scanner runs on zt-app-01.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "isso"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#a9119ae9-a658-5e86-b99a-09748d50465a",
+                      "rel": "reference",
+                      "text": "EVD-003"
+                    },
+                    {
+                      "href": "#d492d851-be72-5c70-9ec4-58ec839cf944",
+                      "rel": "reference",
+                      "text": "EVD-012"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "0d36f555-1216-53d0-9e6b-81236b573b85",
+                  "uuid": "38cdfe89-c322-55b2-b494-219391c31bae",
+                  "description": "Checkov job.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "3fb521f0-17e4-581c-86a7-1920c02f97ed",
+                  "uuid": "c4b4a6ea-11c2-55aa-a074-3c767f4366ca",
+                  "description": "Defender CSPM.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: CI checkov job; 03-policy.sh report"
+        },
+        {
+          "uuid": "f82d7b3b-0083-5fa3-bee0-eec859948661",
+          "control-id": "sa-11",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T14",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#e9503489-c0ae-5fef-b9a6-a77e8e2cc76e",
+              "rel": "reference",
+              "text": "EVD-002"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "sa-11_smt",
+              "uuid": "eddfde3b-0a7f-51d9-af99-106de3c055fd",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "fe346fc1-baef-5275-b2b5-858c94b5be27",
+                  "description": "43 pytest tests run in CI: design tests on the compiled ARM template (role scope, firewall, purge protection, no public IP, NSG rules), repository hygiene, traceability and the zt-app SSRF guard. A mutation check (break the template, confirm tests fail) is recorded in the lab journal.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#e9503489-c0ae-5fef-b9a6-a77e8e2cc76e",
+                      "rel": "reference",
+                      "text": "EVD-002"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "0d36f555-1216-53d0-9e6b-81236b573b85",
+                  "uuid": "0be0cf90-e941-5ec4-9998-4495f950fd21",
+                  "description": "tests job.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: pytest in CI"
+        },
+        {
+          "uuid": "50cc79d4-356f-5a20-abe0-4fc9037585c9",
+          "control-id": "sc-7",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "shared",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented (RISK-01 RISK-02 accepted)",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T05",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T11",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T12",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#3f16266d-313b-5078-bf84-aefedc0a16b0",
+              "rel": "reference",
+              "text": "EVD-005"
+            },
+            {
+              "href": "#ddf85b6f-74b0-50b4-9737-d27c43a14aad",
+              "rel": "reference",
+              "text": "EVD-007"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "sc-7_smt",
+              "uuid": "fe013a90-9ab8-5fff-8a43-4640166792a2",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "45046330-5136-5454-b636-62e742ca1897",
+                  "description": "The vault firewall denies by default (defaultAction Deny, bypass None) and allows only the IP rule for the administrator and on-premises egress address; publicNetworkAccess remains Enabled because no Private Endpoint is deployed (RISK-01). On zt-app-01, ufw allows inbound only from the host-only network on TCP 22 and 8080; outbound traffic is not filtered (RISK-08). For the optional Azure VM, sc500-nsg-<suffix> denies all inbound and denies Internet egress, allowing only AzureKeyVault and Storage on 443 (RISK-02 for Storage); that path is defined in IaC but was not deployed.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#3f16266d-313b-5078-bf84-aefedc0a16b0",
+                      "rel": "reference",
+                      "text": "EVD-005"
+                    },
+                    {
+                      "href": "#ddf85b6f-74b0-50b4-9737-d27c43a14aad",
+                      "rel": "reference",
+                      "text": "EVD-007"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "b95a3b3b-150b-5a53-8fb7-a54fa4d9c1f7",
+                  "uuid": "0baacb62-320b-513b-a2f7-b7e33a077f5a",
+                  "description": "networkAcls in EVD-005.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "c0977604-f72d-5e03-b918-a6f6dd99883b",
+                  "uuid": "613e42fe-74c1-55b0-a47d-c19f1100640e",
+                  "description": "ufw default deny inbound.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "7c01550c-fb8b-5734-9320-2b395bed3f96",
+                  "uuid": "06328f55-45f8-5f9a-af1e-1336b8b05746",
+                  "description": "NSG rules (planned).",
+                  "implementation-status": {
+                    "state": "planned"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: test_key_vault_firewall_default_deny; probe internet_egress=000"
+        },
+        {
+          "uuid": "dc1fb019-79b7-5fa2-add4-29055626d70d",
+          "control-id": "sc-8",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "inherited",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Inherited",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T05",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#ddf85b6f-74b0-50b4-9737-d27c43a14aad",
+              "rel": "reference",
+              "text": "EVD-007"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-owner"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "sc-8_smt",
+              "uuid": "8470e6b3-8229-5a01-b035-c893d49e5e03",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "a349de17-bb07-5406-a243-386e5869c8c9",
+                  "description": "Key Vault, ARM, Entra ID and Azure Arc endpoints accept only TLS 1.2 or later; this is enforced by the provider and inherited. The app-to-HIMDS call is HTTP on localhost only. The zt-app /secret-check endpoint is plain HTTP on the host-only network and returns only length and hash prefix, never the secret.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-owner"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#ddf85b6f-74b0-50b4-9737-d27c43a14aad",
+                      "rel": "reference",
+                      "text": "EVD-007"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "915be486-a01d-54be-a7b0-d89f128a88d0",
+                  "uuid": "3372d44e-a012-5841-9d7c-71da0d6b3d04",
+                  "description": "TLS enforcement on service endpoints (inherited).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "props": [
+                    {
+                      "name": "provided-by-provider",
+                      "value": "true",
+                      "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "eb0ddbd4-5d5b-5afa-991f-68f71c0ce632",
+                  "uuid": "aa930c71-600b-5859-8672-4c53dd0e49fe",
+                  "description": "HTTP on host-only network (POAM-013).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: Inherited from Azure"
+        },
+        {
+          "uuid": "7b4f6be9-cda4-5db3-8310-3f283b3412ad",
+          "control-id": "sc-28",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "shared",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented (RISK-04 accepted)",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T05",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#3f16266d-313b-5078-bf84-aefedc0a16b0",
+              "rel": "reference",
+              "text": "EVD-005"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-owner"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "sc-28_smt",
+              "uuid": "6d250db5-2376-5d72-8582-7a4f950857f8",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "cf990351-ccd6-5a93-8fed-90f28bb0dcda",
+                  "description": "Secrets are stored in Key Vault, which encrypts them at rest (provider-managed keys). Managed disks of the optional Azure VM are platform-encrypted at rest; encryption at host is not enabled (RISK-04). The zt-app-01 virtual disk on the administrator workstation is not covered by this control statement.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-owner"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#3f16266d-313b-5078-bf84-aefedc0a16b0",
+                      "rel": "reference",
+                      "text": "EVD-005"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "b95a3b3b-150b-5a53-8fb7-a54fa4d9c1f7",
+                  "uuid": "97285b54-0354-53ae-b370-32817ee28eb3",
+                  "description": "Secret storage.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "915be486-a01d-54be-a7b0-d89f128a88d0",
+                  "uuid": "953d9dca-8200-5258-9335-c510eab451b5",
+                  "description": "Encryption at rest (inherited).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "props": [
+                    {
+                      "name": "provided-by-provider",
+                      "value": "true",
+                      "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: 02-verify.sh C3"
+        },
+        {
+          "uuid": "d8e9728f-218d-5bdb-9be6-f9ec8c145c1a",
+          "control-id": "si-4",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T02",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T04",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T06",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T07",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#1a61c3cf-fa68-5fe5-9437-c408a843cbfb",
+              "rel": "reference",
+              "text": "EVD-009"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "isso"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "si-4_smt",
+              "uuid": "b2c20d31-81bb-5c4a-b309-c52795f419b4",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "f3015624-2cbe-5373-8272-dac0365cdca4",
+                  "description": "Five activity-log alerts (sc500-alert-*) notify on role assignment write/delete, vault write/delete and diagnostic-setting delete. KQL hunts detect secret reads from a previously unseen IP per identity (kv-access-from-unexpected-network.kql, 7-day baseline) and denied data-plane calls (kv-denied-access.kql). On zt-app-01, auditd and the zt-app journal (ssrf_fetch events) provide host monitoring.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "isso"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#1a61c3cf-fa68-5fe5-9437-c408a843cbfb",
+                      "rel": "reference",
+                      "text": "EVD-009"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "0b608a2f-ab2c-52da-9f19-89a5b0d4483e",
+                  "uuid": "cadf648c-f871-52e7-95aa-22b123f5c704",
+                  "description": "Five alerts.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "ffceeb82-226b-5d37-9ea3-bb03a9c954d8",
+                  "uuid": "ca566bbd-c610-5649-9d95-219f10617b73",
+                  "description": "Hunt queries.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "c0977604-f72d-5e03-b918-a6f6dd99883b",
+                  "uuid": "440f04cd-f18b-5b9d-a366-790e293d25c9",
+                  "description": "auditd, journald.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: Alert rules in main.bicep; queries/*.kql"
+        },
+        {
+          "uuid": "41cd71ed-ae01-50db-b286-efae2ec044c1",
+          "control-id": "si-10",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented (finding tracked in lab journal)",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T17",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#169d5e1c-88ec-507b-a926-f6e3b14594b8",
+              "rel": "reference",
+              "text": "EVD-013"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "si-10_smt",
+              "uuid": "fad7c772-10da-5e8d-8bbc-a85617a89152",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "c9c8468c-3dc4-515f-9b9b-0df5805e8864",
+                  "description": "The zt-app fetch endpoint is disabled by default. When enabled for testing it allows only http and https, resolves the host and blocks loopback, link-local, private and other internal addresses, and does not follow redirects (fix for finding F-005). The Arc identity endpoint additionally requires an Authorization header that an SSRF cannot set. Residual: a DNS-rebinding race between check and fetch (POAM-009).",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#169d5e1c-88ec-507b-a926-f6e3b14594b8",
+                      "rel": "reference",
+                      "text": "EVD-013"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "eb0ddbd4-5d5b-5afa-991f-68f71c0ce632",
+                  "uuid": "d5e538a6-7d98-5602-bdf4-0e895e5d18fb",
+                  "description": "URL validation in zt_app.py; tests/test_app_ssrf_guard.py.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: attacks/run-attacks.sh a03"
+        },
+        {
+          "uuid": "156915b3-4ca0-55f1-b5d3-b340636354d8",
+          "control-id": "sr-3",
+          "props": [
+            {
+              "name": "control-origination",
+              "value": "system-specific",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "source",
+              "value": "lab-csv",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "lab-csv-status",
+              "value": "Implemented",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            },
+            {
+              "name": "threat-id",
+              "value": "T10",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "links": [
+            {
+              "href": "#e9503489-c0ae-5fef-b9a6-a77e8e2cc76e",
+              "rel": "reference",
+              "text": "EVD-002"
+            }
+          ],
+          "responsible-roles": [
+            {
+              "role-id": "system-administrator"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "sr-3_smt",
+              "uuid": "9cad006e-35af-596b-a939-00198ff78747",
+              "by-components": [
+                {
+                  "component-uuid": "96ae0cf8-a18b-5588-b106-806bee5a8f3b",
+                  "uuid": "2c3e22b2-490c-5041-a7ed-68fc1f725d1f",
+                  "description": "Dependabot proposes weekly updates for GitHub Actions and pip dependencies. Deployment is restricted to the protected environment lab. The Ubuntu cloud image for zt-app-01 was verified by SHA-256 and the GPG signature of SHA256SUMS before import. Third-party providers are assessed with vendor/third-party-risk-questionnaire.md.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  },
+                  "responsible-roles": [
+                    {
+                      "role-id": "system-administrator"
+                    }
+                  ],
+                  "links": [
+                    {
+                      "href": "#e9503489-c0ae-5fef-b9a6-a77e8e2cc76e",
+                      "rel": "reference",
+                      "text": "EVD-002"
+                    }
+                  ]
+                },
+                {
+                  "component-uuid": "0d36f555-1216-53d0-9e6b-81236b573b85",
+                  "uuid": "82d3e570-abb3-5a60-9e1c-fe8b46536266",
+                  "description": "dependabot.yml.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "1ee2257b-47e7-5574-920e-1613e9044198",
+                  "uuid": "96cdd375-4730-55a7-8f51-1bafe22df331",
+                  "description": "Environment protection.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                },
+                {
+                  "component-uuid": "c0977604-f72d-5e03-b918-a6f6dd99883b",
+                  "uuid": "9fa089e8-9f3e-5442-a6be-145f762ce480",
+                  "description": "Image verification.",
+                  "implementation-status": {
+                    "state": "implemented"
+                  }
+                }
+              ]
+            }
+          ],
+          "remarks": "Validation: .github/dependabot.yml; test_deploy_uses_oidc_manual_trigger_and_environment"
+        }
+      ]
+    },
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "ccb7e587-9905-532d-933c-e6d451247355",
+          "title": "EVD-001: Bicep build and lint output",
+          "props": [
+            {
+              "name": "type",
+              "value": "evidence",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-001-bicep-build.txt"
+            }
+          ]
+        },
+        {
+          "uuid": "e9503489-c0ae-5fef-b9a6-a77e8e2cc76e",
+          "title": "EVD-002: pytest run, 43 passed",
+          "props": [
+            {
+              "name": "type",
+              "value": "evidence",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-002-pytest.txt"
+            }
+          ]
+        },
+        {
+          "uuid": "a9119ae9-a658-5e86-b99a-09748d50465a",
+          "title": "EVD-003: Checkov and secret scan output",
+          "props": [
+            {
+              "name": "type",
+              "value": "evidence",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-003-iac-and-secret-scan.txt"
+            }
+          ]
+        },
+        {
+          "uuid": "0448315a-17ad-57f4-b051-1a12768e1a39",
+          "title": "EVD-004: Workload and administrator role assignments",
+          "props": [
+            {
+              "name": "type",
+              "value": "evidence",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-004-workload-role-assignments.json"
+            },
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-004b-admin-vault-roles.json"
+            }
+          ]
+        },
+        {
+          "uuid": "3f16266d-313b-5078-bf84-aefedc0a16b0",
+          "title": "EVD-005: Key Vault configuration export",
+          "props": [
+            {
+              "name": "type",
+              "value": "evidence",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-005-keyvault-config.json"
+            }
+          ]
+        },
+        {
+          "uuid": "03cd1439-a805-53fd-b0ed-b4323b1952d3",
+          "title": "EVD-006: Diagnostic settings: Key Vault AuditEvent and Activity Log export",
+          "props": [
+            {
+              "name": "type",
+              "value": "evidence",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-006-keyvault-diagnostic-settings.json"
+            },
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-006b-activity-log-export.json"
+            }
+          ]
+        },
+        {
+          "uuid": "ddf85b6f-74b0-50b4-9737-d27c43a14aad",
+          "title": "EVD-007: 02-verify.sh run (C1-C5, 19/19 PASS) and data-plane probes run on zt-app-01",
+          "props": [
+            {
+              "name": "type",
+              "value": "evidence",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-007-verify-run.txt"
+            },
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-013b-arc-server-probes.txt"
+            }
+          ]
+        },
+        {
+          "uuid": "cfa69e2c-f3ac-5100-9e1e-23b18ecad194",
+          "title": "EVD-008: Azure Policy compliance states",
+          "props": [
+            {
+              "name": "type",
+              "value": "evidence",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-008-policy-states.txt"
+            },
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-008b-policy-noncompliant.json"
+            }
+          ]
+        },
+        {
+          "uuid": "1a61c3cf-fa68-5fe5-9437-c408a843cbfb",
+          "title": "EVD-009: KQL hunt results",
+          "props": [
+            {
+              "name": "type",
+              "value": "evidence",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-009-kql-kv-secret-reads-by-identity.json"
+            },
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-009-kql-kv-denied-access.json"
+            },
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-009-kql-kv-access-from-unexpected-network.json"
+            },
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-009-kql-rbac-changes.json"
+            },
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-009-kql-logging-and-vault-tampering.json"
+            },
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-009-kql-policy-noncompliance.json"
+            }
+          ]
+        },
+        {
+          "uuid": "143b09da-9722-5d13-9d64-ac1edaedeb6b",
+          "title": "EVD-010: OIDC federated credential, pipeline role assignments, empty client-secret list, deploy run",
+          "props": [
+            {
+              "name": "type",
+              "value": "evidence",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-010-federated-credential.json"
+            },
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-010b-ci-role-assignments.json"
+            },
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-010c-ci-client-secrets-should-be-empty.json"
+            },
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-010d-pipeline-deploy-run.txt"
+            }
+          ]
+        },
+        {
+          "uuid": "45138143-8692-58f7-b756-f2be7f2f1fe9",
+          "title": "EVD-011: MFA enforcement recorded by behaviour (AADSTS50076 on sign-in); no configuration screenshot captured",
+          "props": [
+            {
+              "name": "type",
+              "value": "evidence",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/README.md"
+            }
+          ]
+        },
+        {
+          "uuid": "d492d851-be72-5c70-9ec4-58ec839cf944",
+          "title": "EVD-012: Defender for Cloud recommendations for the resource group",
+          "props": [
+            {
+              "name": "type",
+              "value": "evidence",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-012-defender-recommendations.txt"
+            }
+          ]
+        },
+        {
+          "uuid": "169d5e1c-88ec-507b-a926-f6e3b14594b8",
+          "title": "EVD-013: Hybrid attack scenario transcripts A01-A08 (nine runs kept, including failing runs)",
+          "props": [
+            {
+              "name": "type",
+              "value": "evidence",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-013-attacks-20261028T144241.txt"
+            },
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/EVD-013b-arc-server-probes.txt"
+            },
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/evidence/2026-10-28/SHA256SUMS.txt"
+            }
+          ]
+        },
+        {
+          "uuid": "98ed0314-de83-5392-9822-ed44348620ad",
+          "title": "PKG-POL: Policies in this package",
+          "props": [
+            {
+              "name": "type",
+              "value": "plan",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "../policies/access-control-policy.md"
+            },
+            {
+              "href": "../policies/audit-and-accountability-policy.md"
+            },
+            {
+              "href": "../policies/configuration-management-policy.md"
+            }
+          ]
+        },
+        {
+          "uuid": "ea13a1fe-26a9-511e-b1fe-84be6973de65",
+          "title": "PKG-SSP: This SSP and its OSCAL rendering",
+          "props": [
+            {
+              "name": "type",
+              "value": "plan",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "../ssp/SSP.md"
+            },
+            {
+              "href": "../oscal/ssp.json"
+            }
+          ]
+        },
+        {
+          "uuid": "fa716ef1-9858-5b70-85fe-4a6a97267983",
+          "title": "PKG-POAM: POA&M",
+          "props": [
+            {
+              "name": "type",
+              "value": "plan",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "../poam/POAM.csv"
+            },
+            {
+              "href": "../poam/POAM.md"
+            }
+          ]
+        },
+        {
+          "uuid": "59794f54-4695-5636-b88e-b5f294856b88",
+          "title": "PKG-IRP: Incident response plan",
+          "props": [
+            {
+              "name": "type",
+              "value": "plan",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "../plans/incident-response-plan.md"
+            }
+          ]
+        },
+        {
+          "uuid": "79c38732-8e46-590d-aae4-c16c4d07aabc",
+          "title": "PKG-CP: Contingency plan",
+          "props": [
+            {
+              "name": "type",
+              "value": "plan",
+              "ns": "https://github.com/Saivignesh-1177/grc-ssp-package/ns/oscal"
+            }
+          ],
+          "rlinks": [
+            {
+              "href": "../plans/contingency-plan.md"
+            }
+          ]
+        },
+        {
+          "uuid": "6c04cad2-a0be-5cca-92fd-160676b349e5",
+          "title": "Lab control mapping (source of truth for lab controls)",
+          "rlinks": [
+            {
+              "href": "../data/lab-control-mapping.csv"
+            },
+            {
+              "href": "https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/blob/4228b2e024690c520c5f317aac56666e8805a142/controls/control-mapping.csv"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
