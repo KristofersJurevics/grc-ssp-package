@@ -28,9 +28,11 @@ in this SSP; listed so the gap is visible).
 | (a)(1)(ii)(D) Information system activity review | R | AU-6, SI-4 | Supports | Weekly KQL review and activity-log alerts |
 | (a)(2) Assigned security responsibility | R | PL-2 | Partial | Roles defined in the SSP; one person holds all of them |
 | (a)(3)(ii)(A) Authorization and/or supervision | A | AC-2, AC-6 | Partial | Covers identities and scopes; no workforce supervision |
+| (a)(3)(ii)(B) Workforce clearance procedure | A | none | Not addressed | No workforce |
 | (a)(3)(ii)(C) Termination procedures | A | AC-2 | Partial | Non-person identities are removed by teardown; no procedure for people |
 | (a)(4)(ii)(B) Access authorization | A | AC-6, AC-6(1), AC-1 | Supports | Least privilege by policy, approval of elevated roles by System Owner |
 | (a)(4)(ii)(C) Access establishment and modification | A | AC-2, AC-6(9), CM-3 | Supports | Access defined in code, changed by approved deployment, logged and alerted |
+| (a)(5)(ii)(A) Security reminders | A | none | Not addressed | No workforce |
 | (a)(5)(ii)(B) Protection from malicious software | A | none | Not addressed | No anti-malware on zt-app-01 |
 | (a)(5)(ii)(C) Log-in monitoring | A | AC-7, AU-6 | Partial | SSH failures on zt-app-01; Entra sign-in logs are not exported |
 | (a)(5)(ii)(D) Password management | A | IA-5, IA-5(7) | Supports | No passwords for non-person identities; secrets expire in 90 days |
@@ -73,7 +75,7 @@ in this SSP; listed so the gap is visible).
 |---|---|
 | Supports | 12 |
 | Partial | 12 |
-| Not addressed | 10 |
+| Not addressed | 12 |
 
 The gaps cluster in two places: people-related safeguards (sanctions, workforce, training,
 emergency access), which a one-person lab cannot meet, and physical safeguards for the on-premises
