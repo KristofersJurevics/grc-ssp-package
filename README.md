@@ -1,6 +1,6 @@
 # GRC SSP Package: Azure IAM Zero Trust Lab
 
-[![ci](https://github.com/Saivignesh-1177/grc-ssp-package/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/grc-ssp-package/actions/workflows/ci.yml)
+[![ci](https://github.com/Saivignesh-1177/grc-ssp-package/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/grc-ssp-package/actions/workflows/ci.yml) [![license](https://img.shields.io/github/license/Saivignesh-1177/grc-ssp-package)](LICENSE)
 
 A System Security Plan and its supporting documents, written for a system that actually exists:
 my [Azure IAM Zero Trust Lab](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab).
