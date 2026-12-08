@@ -9,7 +9,8 @@ Steps, in order:
   3. tools/render_heatmap.py   --check: docs/demo/coverage-heatmap.svg matches the data
   4. tools/check_oscal.py      OSCAL structural checks (not a schema validation)
   5. tools/check_consistency.py control IDs, POA&M, risk register, CSV agreement
-  6. tools/check_links.py      relative Markdown links resolve
+  6. tools/check_links.py      relative Markdown files and heading fragments resolve
+  7. tools/test_check_links.py offline link-checker regressions
 
 The generators rewrite files in place. If either one changes a committed file,
 that file was stale, and this script fails the same way CI's `git diff --exit-code`
@@ -32,6 +33,7 @@ STEPS = [
     ["check_oscal.py"],
     ["check_consistency.py"],
     ["check_links.py"],
+    ["test_check_links.py"],
 ]
 
 

@@ -22,7 +22,7 @@ python tools/verify.py        # use python3 if that is what your system calls it
 ```
 
 `verify.py` regenerates the OSCAL and the generated document sections, then runs every check CI runs.
-It ends with `PASS 6 steps, generated files up to date` and exit code 0. Then open
+It ends with `PASS 7 steps, generated files up to date` and exit code 0. Then open
 [`ssp/SSP.md`](ssp/SSP.md) at [AC-6](ssp/SSP.md#ac-6-least-privilege) and follow the links to the
 lab's code and evidence.
 
@@ -50,6 +50,9 @@ Measured on 2026-12-07 from a fresh clone, Windows 11, Python 3.13, `python tool
 | Risk register | 12 risks, ratings agree with the POA&M |
 | Relative links | 81 checked, 0 broken |
 | FIPS 199 | Moderate (C Moderate, I Moderate, A Low) |
+
+With heading-fragment checking enabled, `python tools/check_links.py` now checks 122 relative links,
+including same-file links, with no broken targets. The dated measurements above precede this check.
 | Break test: POA&M cites AC-99 | 3 failures reported, exit 1 |
 | Break test: CP-4 outcome edited, not regenerated | stale SAR table and stale heatmap reported, exit 1 |
 
@@ -139,7 +142,8 @@ python tools/render_docs.py            # data/controls.json -> generated section
 python tools/render_heatmap.py         # data + POA&M -> docs/demo/coverage-heatmap.svg (--check to verify only)
 python tools/check_oscal.py            # required OSCAL fields, references, every CSV control present
 python tools/check_consistency.py      # control IDs in POA&M/policies/plans exist; CSV agreement; risk math
-python tools/check_links.py            # relative Markdown links resolve
+python tools/check_links.py            # relative Markdown files and heading fragments resolve
+python tools/test_check_links.py       # offline link-checker regressions
 python tools/render_demo.py docs/demo/demo.json   # re-record the terminal demo (timings will differ)
 ```
 

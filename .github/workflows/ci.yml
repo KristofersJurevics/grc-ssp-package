@@ -45,3 +45,6 @@ jobs:
 
       - name: Relative links resolve
         run: python3 tools/check_links.py
+
+      - name: Link checker regression tests
+        run: python3 tools/test_check_links.py -v
